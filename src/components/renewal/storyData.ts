@@ -14,6 +14,23 @@ export function seeded(seed: number) {
   };
 }
 
+/* ───────────────────────── 0. 워드마크 「함께봄」 ─────────────────────────
+   Pretendard 800 (v1.3.9, OFL — 윤곽선 사용 허용) 의 「함」「께」「봄」 윤곽선. 글꼴을 받기 전에도 첫 페인트부터 같은 모양이다
+   (글꼴 바뀜 깜빡임 없음). 한 글자 = 가로 864 · 세로 1000 단위 (1em), 글자 기준선은 y = 860. 자간 −0.06em 은 CSS 가 준다.
+   동일 글꼴로 1000px 에 그린 글자의 0.5 등치선을 따라 0.45 단위 오차로 줄였다 (1em = 400px 에서 0.2px 이하). */
+export const WORDMARK = {
+  w: 864,
+  h: 1000,
+  ham: "M217 53L358 53L358 134L552 134L552 244L22 244L22 134L217 134ZM597 57L736 57L736 272L852 272L852 388L737 388L737 597L597 597ZM264 266L309 266L339 269L361 273L380 278L403 286L419 293L434 301L448 310L458 318L475 335L482 343L491 356L497 368L503 382L507 397L509 411L510 427L509 443L507 457L503 472L498 486L491 499L483 511L475 520L461 534L449 544L435 553L420 561L405 568L383 576L360 582L338 586L313 589L280 589L246 587L226 584L196 577L172 569L156 562L140 553L126 544L114 535L103 524L92 511L83 499L76 485L71 473L67 458L64 442L64 420L65 409L67 397L71 382L76 369L82 358L92 343L102 332L113 321L126 310L141 301L158 292L171 286L188 280L206 275L225 271L244 268ZM275 371L291 371L308 372L322 374L334 377L344 380L352 385L359 390L366 396L371 404L374 410L376 418L377 427L376 436L374 445L370 453L366 460L360 466L352 472L344 476L333 480L312 485L288 487L266 485L255 483L243 480L233 476L229 474L220 468L216 464L212 460L207 452L204 445L202 436L202 418L204 410L207 402L212 396L218 389L224 385L232 381L242 377L250 375L260 373ZM145 634L736 634L736 943L145 943ZM285 743L598 743L598 831L285 831Z",
+  kke: "M678 57L810 57L810 952L678 952ZM500 77L630 77L630 915L500 915L500 501L424 501L417 534L409 571L398 615L388 648L376 682L363 715L347 747L331 778L314 807L306 804L208 751L224 722L239 693L250 670L265 635L276 605L285 577L294 543L302 508L309 469L314 435L316 415L321 352L324 271L268 271L268 159L443 159L443 274L439 344L437 387L500 387ZM37 159L241 159L241 262L235 353L231 394L226 434L220 472L213 508L204 548L193 587L183 619L172 649L159 680L145 710L129 740L113 768L107 765L5 712L29 669L40 648L54 618L68 584L80 549L89 519L94 499L104 452L109 421L113 390L118 333L121 276L122 271L37 271Z",
+  bom: "M126 77L264 77L264 150L596 150L596 77L736 77L736 419L501 419L501 480L840 480L840 593L24 593L24 480L358 480L358 419L126 419ZM265 255L596 255L596 310L265 310ZM743 643L743 943L117 943L117 643ZM255 751L605 751L605 831L255 831Z",
+} as const;
+
+/** 「봄」 윤곽선을 그대로 쓴 정적 마스크 — 첫 화면의 봄빛이 이 글자 모양 안에서만 번진다 (spec §3.1) */
+export const BOM_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WORDMARK.w} ${WORDMARK.h}'><path fill-rule='evenodd' d='${WORDMARK.bom}'/></svg>`,
+)}")`;
+
 /* ───────────────────────── 01 헐버트 프로젝트 · 02 꿈꾸는 아리랑 (뷰파인더 무대) ───────────────────────── */
 
 export type Material = "print" | "screen";
@@ -229,18 +246,18 @@ export const SATELLITES: Satellite[] = [
     w: 1200,
     h: 670,
     a: 1.791,
-    sx: 0.78,
-    sy: 0.02, // 위에 단 라벨이 낮은 노트북(1280×720)에서도 헤더 아래에 머문다
-    sw: 0.38,
+    // 히어로 오른쪽 위 모서리에 걸친다 — 헤더(68px) 아래, 레일 안쪽에 머문다 (CSS 가 화면 끝을 붙잡는다)
+    sx: 0.84,
+    sy: 0.1,
+    sw: 0.36,
     r: -1.5,
     // 휴대폰: 히어로 위 끝에만 걸친다 — 장 제목까지 올라가지 않게
     m: { sx: 0.72, sy: 0.02, sw: 0.4 },
-    capTop: true,
     material: "screen",
     reveal: "right",
     alt: "보름달 아래 손을 잡은 두 인물 (AI 영상 속 장면)",
-    caption: "꿈꾸는 아리랑 AI 영상 공모전",
-    sub: "출품작 · 영상 속 장면",
+    // 라벨 없음: 같은 공모전 출품작이라 히어로 라벨 하나가 세 장을 함께 설명한다 (같은 라벨이 두 번 보이지 않게)
+    caption: "",
   },
   {
     id: "s5b",
@@ -272,19 +289,19 @@ export const STAGE_HEADS = [
 /* 장면 설명(슬레이트). 한 화면에 본문은 하나만. 숫자·이름은 검증된 사실만 쓴다. */
 export type Slate = {
   id: string;
-  index: string;
   kicker: string;
   title: string;
   body: string;
+  /** 세로형(휴대폰)용 짧은 본문 */
   bodyM?: string;
-  counters?: boolean;
   odometer?: boolean;
 };
+/* 본문의 {숫자} 는 숫자 릴(ScrollStory Reel)로 그린다 — 슬레이트가 보이기 시작하면 짧게 굴러 실제 값에 멈춘다.
+   서버 렌더·움직임 줄이기·스크립트 없음에서는 처음부터 최종값이다 */
 
 export const SLATES: Slate[] = [
   {
     id: "1",
-    index: "01 · 1 / 3",
     kicker: "기록 · 조선 기록 사진",
     title: "렌즈 앞에 모인 사람들",
     body: "오래된 사진 한 장에도 사람이 모여 있습니다. 헐버트 프로젝트는 그 얼굴들을 다시 봅니다.",
@@ -292,7 +309,6 @@ export const SLATES: Slate[] = [
   },
   {
     id: "2",
-    index: "01 · 2 / 3",
     kicker: "기록 · 조선 기록 사진",
     title: "장기판 하나를 둘러싼 사람들",
     body: "세 사람은 판을 내려다보고, 한 아이는 렌즈를 봅니다. 오래전에도 사람들은 한 장면 앞에 모였습니다.",
@@ -300,7 +316,6 @@ export const SLATES: Slate[] = [
   },
   {
     id: "3",
-    index: "01 · 3 / 3",
     kicker: "전시 · 서촌 한옥",
     title: "오래된 사진, 다시 액자 속으로",
     // 날짜 범위는 줄바꿈 없는 공백으로 묶는다 (「– 11.30」만 다음 줄로 떨어지지 않게)
@@ -309,35 +324,32 @@ export const SLATES: Slate[] = [
   },
   {
     id: "4",
-    index: "02 · 1 / 2",
     kicker: "전시 · 2026.03.19 – 04.19",
     title: "「아리랑, 130년 전 한국의 보물을 찾다」",
-    body: "헐버트가 처음 서양 악보로 옮긴 아리랑을 전시로 다시 불렀습니다. 언론보도 13건.",
-    bodyM: "아리랑 전시 · 언론보도 13건",
+    body: "헐버트가 처음 서양 악보로 옮긴 아리랑을 전시로 다시 불렀습니다. 언론보도 {13}건.",
+    bodyM: "아리랑 전시 · 언론보도 {13}건",
   },
   {
     id: "5",
-    index: "02 · 2 / 2",
     kicker: "공모전 · 꿈꾸는 아리랑",
     title: "462편의 아리랑이 모이다",
-    body: "",
-    counters: true,
+    body: "꿈꾸는 아리랑 AI 영상 공모전 · 출품 {462}편 · AI꿈 플랫폼 참여자 {2384}명",
   },
 ];
 
-/* 무대 끝: 모여드는 인화 사진들 (12장) — 두 프로젝트에서 본 사람들과 3장에서 만날 고객 영상이 한 장에 모인다.
-   AI로 만든 팀 사진은 쓰지 않는다.
+/* 무대 끝: 모여드는 인화 사진들 (12장) — 두 프로젝트에서 본 사람들과 함께봄이 만든 영상 속 사람들이 한 장에 모인다.
+   AI로 만든 팀 사진은 쓰지 않는다. 글자가 큰 표지(고객 로고·제목)는 시선을 뺏으므로 글자 없는 사람 스틸만 쓴다.
    x,y = 묶음 안 중심 위치(%), m = 휴대폰 위치(없으면 숨김), z = 겹칠 때 위로 올릴 카드. 회전·흩어짐은 시드 난수. */
 const GATHER_BASE: { src: string; x: number; y: number; m?: [number, number]; z?: number }[] = [
   { src: "joseon-40-children", x: 13, y: 20, m: [17, 18] },
   { src: "joseon-19-janggi", x: 38, y: 17, m: [50, 17] },
   { src: "arirang-entry-maskdance-crowd", x: 63, y: 21 },
-  { src: "works-ace-insa", x: 87, y: 18, m: [83, 19] },
+  { src: "still-freelancer-gather", x: 87, y: 18, m: [83, 19] },
   { src: "works-juan-kimchi", x: 11, y: 51, m: [17, 50] },
   { src: "hulbert-portrait", x: 36, y: 49, m: [50, 51] },
   { src: "hulbert-frame-09-crowd", x: 64, y: 50, z: 2 },
-  { src: "arirang-award-kkumgyeol", x: 88, y: 49, m: [83, 50] },
-  { src: "aikkum-arirang-keyvisual", x: 14, y: 81, m: [17, 82] },
+  { src: "still-kkumkkum-friends", x: 88, y: 49, m: [83, 50] },
+  { src: "still-ai-content-ship", x: 14, y: 81, m: [17, 82] },
   { src: "works-daon-patent", x: 39, y: 81, m: [50, 83] },
   { src: "still-kkumkkum-family", x: 63, y: 80 },
   { src: "arirang-entry-azalea-children", x: 84, y: 78, m: [83, 81] },
@@ -485,15 +497,36 @@ export const CRACKS = (() => {
 
 /* ───────────────────────── 04 별님 · 매칭설명회: 봄 ───────────────────────── */
 
-/* AI 영상 크리에이터 분위기 이미지 — 모두 AI로 생성한 이미지다. 실제 별님·함께봄 팀으로 소개하지 않는다
-   (사람마다 이름·팀 라벨을 달지 않고, 띠 아래에 「AI로 만든 이미지」라고 한 번 밝힌다).
-   pos = 좁게 잘릴 때(작은 휴대폰) 사람들이 남도록 맞출 초점 */
+/* 04 별님 · 매칭설명회의 사람들 — 함께봄이 만든 영상 「프리랜서 모집송」 속 장면이다.
+   실제 함께봄 직원·별님 사진으로 소개하지 않는다: 사람마다 이름·팀 라벨을 달지 않고, 띠 아래에 영상 속 장면임을 한 번 밝힌다.
+   pos = 좁게 잘릴 때(작은 휴대폰 4:5) 사람들이 남도록 맞출 초점 */
 export const PEOPLE = [
-  { src: "/renewal/team-video.webp", src800: "/renewal/ch1/800/team-video.webp", pos: "42% 50%" },
-  { src: "/renewal/team-marketing.webp", src800: "/renewal/ch1/800/team-marketing.webp", pos: "38% 50%" },
-  { src: "/renewal/team-education.webp", src800: "/renewal/ch1/800/team-education.webp", pos: "52% 50%" },
+  {
+    src: "/renewal/ch4/freelancer-gather.webp",
+    src800: "/renewal/ch4/freelancer-gather-800.webp",
+    w: 1200,
+    h: 448,
+    pos: "50% 60%",
+    alt: "경복궁 앞에 모여 두 팔을 활짝 든 사람들",
+  },
+  {
+    src: "/renewal/ch4/freelancer-crowd.webp",
+    src800: "/renewal/ch4/freelancer-crowd-800.webp",
+    w: 1200,
+    h: 440,
+    pos: "50% 40%",
+    alt: "한자리에 모여 박수 치며 웃는 사람들",
+  },
+  {
+    src: "/renewal/ch4/freelancer-singer.webp",
+    src800: "/renewal/ch4/freelancer-singer-800.webp",
+    w: 1200,
+    h: 454,
+    pos: "56% 30%",
+    alt: "경복궁 앞에서 마이크를 내밀며 웃는 사람",
+  },
 ];
-export const PEOPLE_NOTE = "AI 영상 크리에이터 · AI로 만든 이미지";
+export const PEOPLE_NOTE = "함께봄이 만든 영상 「프리랜서 모집송」 속 장면";
 
 /** 아래에서 솟는 거리(vh) — 서로 다른 속도로 올라와 함께 도착한다 */
 export const PEOPLE_RISE = [60, 72, 66, 78];

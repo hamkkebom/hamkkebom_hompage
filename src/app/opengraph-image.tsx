@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "함께봄 | 100년 가는 노래광고영상";
+export const alt = "함께봄 | 사람이 모이면, 봄이 됩니다";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -9,7 +9,7 @@ export default function Image() {
     (
       <div
         style={{
-          background: "#050505",
+          background: "#17140f",
           width: "100%",
           height: "100%",
           display: "flex",
@@ -21,7 +21,7 @@ export default function Image() {
           overflow: "hidden",
         }}
       >
-        {/* Cyan accent bar — left side */}
+        {/* Spring accent bar — left side */}
         <div
           style={{
             position: "absolute",
@@ -29,7 +29,7 @@ export default function Image() {
             top: 0,
             width: "6px",
             height: "100%",
-            background: "#00f0ff",
+            background: "#f2a12e",
           }}
         />
 
@@ -42,7 +42,7 @@ export default function Image() {
             width: "700px",
             height: "700px",
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(0,240,255,0.06) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(242,161,46,0.12) 0%, transparent 70%)",
           }}
         />
 
@@ -71,15 +71,15 @@ export default function Image() {
             fontFamily: "sans-serif",
           }}
         >
-          100년 가는 노래광고영상
+          사람이 모이면, 봄이 됩니다
         </div>
 
-        {/* Cyan divider */}
+        {/* Spring divider */}
         <div
           style={{
             width: "60px",
             height: "3px",
-            background: "#00f0ff",
+            background: "#f2a12e",
             marginBottom: 32,
           }}
         />

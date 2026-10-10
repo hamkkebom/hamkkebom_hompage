@@ -47,7 +47,7 @@ const PROJECTS = [
   {
     label: "전시 · 운영 중",
     title: "헐버트 사진전 「고종의 밀사, 조선을 담다」",
-    desc: "한글을 사랑한 외국인 호머 헐버트의 기록을 AI로 복원해 선보입니다.",
+    desc: "한글을 사랑한 미국인 호머 헐버트가 남긴 조선의 기록을 사진전으로 선보입니다.",
     meta: "2026.08.24 – 11.30 · 서촌 한옥",
     image: "/renewal/hanok-wall.webp",
   },
@@ -61,7 +61,7 @@ const PROJECTS = [
   {
     label: "전시 · 언론보도 13건",
     title: "아리랑, 130년 전 한국의 보물을 찾다",
-    desc: "헐버트의 아리랑 채보 130주년. AI 영상과 음악으로 아리랑을 다시 불렀습니다.",
+    desc: "1896년 헐버트가 처음 서양 악보로 옮긴 아리랑을 전시로 다시 불렀습니다.",
     meta: "2026.03.19 – 04.19",
     image: "/renewal/hanok-office.webp",
   },
@@ -243,7 +243,7 @@ export default function HomeSections() {
               같은 것을 바라봅니다
             </h2>
             <p className={styles.sectionLead}>
-              130년 전 한글을 사랑했던 한 사람, 호머 헐버트. 함께봄은 그의 기록을 AI로 되살려 서촌 한옥에서 사람들과 나눕니다.
+              한글을 사랑한 미국인, 호머 헐버트. 함께봄은 그가 남긴 기록을 서촌 한옥에서 사람들과 함께 나눕니다.
             </p>
           </header>
           <div className={styles.projectGrid}>

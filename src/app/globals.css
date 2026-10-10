@@ -8,7 +8,9 @@
   --surface-dark: rgba(20, 20, 20, 0.8);
   --border-color: rgba(255, 255, 255, 0.1);
 
-  /* Typography */
+  /* Typography — 브랜드 글꼴은 Pretendard 하나 (layout.tsx 의 CDN 링크). 예전 next/font 변수 이름은 호환용으로 남긴다 */
+  --font-noto-kr: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-outfit: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-kr: var(--font-noto-kr), sans-serif;
   --font-en: var(--font-outfit), sans-serif;
 

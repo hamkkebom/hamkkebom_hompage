@@ -1,21 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Noto_Sans_KR, Outfit } from "next/font/google";
 import "./globals.css";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-const notoSansKr = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
-  variable: "--font-noto-kr",
-});
+/* 글꼴: 브랜드 글꼴은 Pretendard 하나다 (아래 <link> 의 jsDelivr 동적 서브셋).
+   예전 next/font/google(Noto Sans KR · Outfit · Noto Serif KR)은 쓰지 않는다 — Turbopack 개발 서버의
+   「next/font/google queries have exactly one entry」 오류 원인이었고, 홈은 Pretendard 만 쓴다.
+   다른 페이지가 참조하는 --font-noto-kr / --font-outfit 은 globals.css 에서 Pretendard 스택으로 정의한다. */
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
-  variable: "--font-outfit",
-});
+const SITE_DESCRIPTION =
+  "사람이 모이면, 봄이 됩니다. 함께봄은 사람이 모이는 곳입니다 — 헐버트 프로젝트 · 꿈꾸는 아리랑 · AI 영상 제작 · 별님 매칭설명회, 그리고 AI 영상 · 홈페이지 · 마케팅 제작까지.";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -23,7 +18,8 @@ const organizationJsonLd = {
   name: "함께봄",
   url: "https://hamkkebom.com",
   logo: "https://hamkkebom.com/logo.png",
-  description: "AI 음원 기반 브랜드 영상 제작 및 퍼포먼스 마케팅 전문 스튜디오",
+  description:
+    "사람이 모이는 곳, 함께봄. 헐버트 프로젝트 · 꿈꾸는 아리랑 · AI 영상 제작 · 별님 매칭설명회를 이끌고, AI 영상 · 홈페이지 · 마케팅을 제작합니다.",
   email: "info@hamkkebom.com",
   sameAs: [
     "https://www.instagram.com/hamkkebom_official",
@@ -56,19 +52,20 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://hamkkebom.com"),
   title: {
     template: "%s | 함께봄",
-    default: "함께봄 | 100년 가는 노래광고영상",
+    default: "함께봄 | 사람이 모이면, 봄이 됩니다",
   },
-  description:
-    "AI송을 기반으로 한 압도적인 영상 브랜딩. 함께봄은 AI 음원 작곡과 시네마틱 영상 제작을 결합하여 브랜드의 가치를 강력한 콘텐츠로 만들어 드립니다.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "AI 영상",
-    "브랜드 영상",
-    "노래 광고",
-    "영상 제작",
-    "마케팅 영상",
     "함께봄",
-    "AI 음원",
-    "브랜딩",
+    "헐버트 프로젝트",
+    "꿈꾸는 아리랑",
+    "AI 영상 제작",
+    "AI 홈페이지 제작",
+    "AI 마케팅",
+    "별님",
+    "매칭설명회",
+    "AI 영상 크리에이터",
+    "노래광고영상",
   ],
   authors: [{ name: "함께봄", url: "https://hamkkebom.com" }],
   creator: "함께봄",
@@ -77,23 +74,22 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     url: "https://hamkkebom.com",
     siteName: "함께봄",
-    title: "함께봄 | 100년 가는 노래광고영상",
-    description:
-      "AI송을 기반으로 한 압도적인 영상 브랜딩. AI 음원 작곡과 시네마틱 영상 제작으로 브랜드 가치를 극대화합니다.",
+    title: "함께봄 | 사람이 모이면, 봄이 됩니다",
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "함께봄 — AI 기반 영상 브랜딩",
+        alt: "함께봄 — 사람이 모이면, 봄이 됩니다",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "함께봄 | 100년 가는 노래광고영상",
-    description: "AI송을 기반으로 한 압도적인 영상 브랜딩",
+    title: "함께봄 | 사람이 모이면, 봄이 됩니다",
+    description: SITE_DESCRIPTION,
     images: ["/opengraph-image"],
     site: "@hamkkebom_official",
   },
@@ -126,6 +122,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
@@ -156,7 +153,10 @@ export default function RootLayout({
           }}
         />
         <noscript>
+          {/* 추적 픽셀(1×1, 보이지 않음) — next/image 대상이 아니다 */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            alt=""
             height="1"
             width="1"
             style={{ display: "none" }}
@@ -164,7 +164,7 @@ export default function RootLayout({
           />
         </noscript>
       </head>
-      <body className={`${notoSansKr.variable} ${outfit.variable} antialiased`}>
+      <body className="antialiased">
         <a href="#main-content" className="skip-to-content">본문으로 건너뛰기</a>
         {GA_ID && (
           <>

@@ -1,5 +1,5 @@
 import styles from "./story.module.css";
-import { BRIEFING_DATES, HEROES, PEOPLE, PEOPLE_NOTE, SATELLITES, SLATES, WORK_STILLS } from "./storyData";
+import { BRIEFING_DATES, HEROES, PEOPLE, PEOPLE_NOTE, SATELLITES, SLATES, WORDMARK, WORK_STILLS } from "./storyData";
 
 /* 움직임 줄이기(prefers-reduced-motion) 와 스크립트 없는 방문자를 위한 정적 문서 — 「우리의 프로젝트」.
    기본은 display:none 이고 CSS(@media / <noscript>) 만으로 켜진다 — 하이드레이션 분기 없음.
@@ -39,6 +39,15 @@ export default function StoryStatic() {
     <div className={styles.static}>
       <section className={styles.stSection} aria-labelledby="st-ch1">
         <div className={styles.stInner}>
+          {/* 움직이는 첫 화면과 같은 윤곽선 워드마크 — 최종 색(함께 먹색 · 봄 봄빛) */}
+          <div className={styles.stWordmark} aria-hidden="true">
+            {([WORDMARK.ham, WORDMARK.kke, WORDMARK.bom] as const).map((d, i) => (
+              <svg key={i} className={i === 2 ? styles.stBom : undefined} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`} focusable="false">
+                <path d={d} fillRule="evenodd" />
+              </svg>
+            ))}
+          </div>
+          <p className={styles.stWho}>AI 영상을 만들고, 사람이 모이는 자리를 엽니다</p>
           <p className={styles.stKicker}>함께봄이 만들어 온 프로젝트</p>
           <span className={styles.num}>01</span>
           <h2 id="st-ch1" className={styles.stTitle}>
@@ -146,7 +155,15 @@ export default function StoryStatic() {
             {PEOPLE.map((p) => (
               <figure key={p.src} className={styles.stFig}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.src800} alt="" width={800} height={446} loading="lazy" decoding="async" />
+                <img
+                  src={p.src800}
+                  alt={p.alt}
+                  width={800}
+                  height={Math.round((800 / p.w) * p.h)}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ objectPosition: p.pos }}
+                />
               </figure>
             ))}
           </div>

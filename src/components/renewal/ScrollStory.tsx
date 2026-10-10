@@ -6,11 +6,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getLenis } from "@/components/SmoothScroll";
 import styles from "./story.module.css";
-import { serifKr } from "./fonts";
-import { buildStory, type StoryApi } from "./storyTimeline";
+import { LQIP } from "./lqip";
+import { CHAPTER_ORDERS, buildStory, type StoryApi } from "./storyTimeline";
 import StoryStatic from "./StoryStatic";
 import {
   BLANK_GIF,
+  BOM_MASK,
   BRIEFING_DATES,
   CRACKS,
   DESKTOP_ONLY_MEDIA,
@@ -23,6 +24,7 @@ import {
   SHARDS,
   SLATES,
   STAGE_HEADS,
+  WORDMARK,
   WORK_STILLS,
   heroById,
   type Hero,
@@ -54,25 +56,15 @@ function deferred(src: string, srcSet: string | undefined, order: number) {
   return { src: BLANK_GIF, "data-src": src, "data-srcset": srcSet, "data-order": order } as const;
 }
 
-/* ── 글자·줄 마스크 (JSX 에서 미리 쪼갠다 — 하이드레이션 뒤 DOM 변형 없음) ── */
+/* ── 줄 단위 리빌 (JSX 에서 미리 나눈다 — 하이드레이션 뒤 DOM 변형 없음).
+   글자(자모) 단위로 쪼개거나 마스크로 획을 자르지 않는다: 스크롤이 어디서 멈춰도 화면에는 완성된 글자만 있다
+   (줄이 투명도와 짧은 상승으로 나타나고 사라진다). ── */
 function Line({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span className={cx(styles.lineMask, className)}>
       <span className={styles.lineInner} data-line>
         {children}
       </span>
-    </span>
-  );
-}
-
-function Chars({ text }: { text: string }) {
-  return (
-    <span className={styles.charMask} aria-hidden="true">
-      {Array.from(text).map((ch, i) => (
-        <span key={i} className={styles.char} data-char>
-          {ch === " " ? " " : ch}
-        </span>
-      ))}
     </span>
   );
 }
@@ -85,10 +77,8 @@ function ChapterHead({ num, title }: { num: string; title: string }) {
           {num}
         </span>
       </span>
-      {/* 낭독용 제목은 실제 글자로 — 일부 화면낭독기의 읽기 모드는 aria-label 대신 내용을 읽는다 */}
       <h2 className={styles.chTitle}>
-        <span className={styles.srOnly}>{title}</span>
-        <Chars text={title} />
+        <Line>{title}</Line>
       </h2>
     </>
   );
@@ -115,7 +105,7 @@ function HeroShot({ h, index }: { h: Hero; index: number }) {
     <figure className={cx(styles.shot, styles.plate, h.material === "print" ? styles.print : styles.screen)} style={vars} data-plate={h.id}>
       <div className={styles.drift} data-drift>
         <div className={styles.frame} data-frame>
-          <div className={styles.mask} data-mask>
+          <div className={styles.mask} style={LQIP[h.id] ? { backgroundImage: `url(${LQIP[h.id]})` } : undefined} data-mask>
             <picture>
               {eager && <source media={REDUCED} srcSet={BLANK_GIF} />}
               <img
@@ -201,22 +191,61 @@ function SatShot({ s, index }: { s: Satellite; index: number }) {
   );
 }
 
-const DIGITS20 = Array.from({ length: 20 }, (_, i) => i % 10);
+/* ── 워드마크 글자 한 자 (Pretendard 800 윤곽선 — 글꼴을 받기 전에도 같은 모양) ── */
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg className={styles.glyph} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`} aria-hidden="true" focusable="false">
+      <path d={d} fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/* ── 숫자 릴 (spec §3.4): 자리마다 0–9,0 열한 칸의 띠. 서버 렌더는 최종값에 놓여 있고(움직임 줄이기·스크립트 없음도 같다),
+   타임라인이 위치 p 0→1 로 굴린다 — p = 1 이면 언제나 정확한 최종값. 쉼표는 움직이지 않는다 ── */
+const DIGITS11 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+const stripY = (pos: number) => `translateY(${(-(pos / 11) * 100).toFixed(4)}%)`;
+
+function Reel({ value, from = 0, plain = false, label = true }: { value: number; from?: number; plain?: boolean; label?: boolean }) {
+  const shown = plain ? String(value) : value.toLocaleString("ko-KR");
+  const digits = String(value);
+  const fromDigits = String(from).padStart(digits.length, "0").slice(-digits.length);
+  // 표시 글자마다 몇 번째 자리인지 (쉼표는 -1)
+  const chars = shown.split("").map((c, i, arr) => ({ c, k: /\d/.test(c) ? arr.slice(0, i + 1).filter((x) => /\d/.test(x)).length - 1 : -1 }));
+  return (
+    <>
+      <span className={styles.settle} data-fx="settle" data-settle={`n${value}`}>
+        <span className={styles.reel} data-reel={`n${value}`} data-to={digits} data-from={fromDigits} aria-hidden="true">
+          {chars.map(({ c, k }, i) => {
+            if (k < 0) {
+              return (
+                <span key={i} className={styles.reelSep}>
+                  {c}
+                </span>
+              );
+            }
+            return (
+              <span key={i} className={styles.reelCol}>
+                <span className={styles.reelStrip} style={{ transform: stripY(Number(digits[k])) }} data-strip>
+                  {DIGITS11.map((n, j) => (
+                    <span key={j}>{n}</span>
+                  ))}
+                </span>
+              </span>
+            );
+          })}
+        </span>
+      </span>
+      {label && <span className={styles.srOnly}>{shown}</span>}
+    </>
+  );
+}
 
 function Odometer() {
   return (
     <span className={styles.odo} data-odo>
       <span className={styles.srOnly}>1896년, 헐버트가 아리랑을 처음 서양 악보로 옮겼습니다. 2026년, 서촌 한옥에서 헐버트 사진전이 열립니다.</span>
       <span className={styles.odoDigits} aria-hidden="true">
-        {[1, 8, 9, 6].map((d, i) => (
-          <span key={i} className={styles.odoCol}>
-            <span className={styles.odoStrip} style={{ transform: `translateY(${-d * 5}%)` }} data-strip>
-              {DIGITS20.map((n, k) => (
-                <span key={k}>{n}</span>
-              ))}
-            </span>
-          </span>
-        ))}
+        <Reel value={2026} from={1896} plain label={false} />
       </span>
       <span className={styles.odoLabels} aria-hidden="true">
         <span data-odo-label="0">헐버트, 아리랑을 처음 서양 악보로 옮기다</span>
@@ -226,35 +255,22 @@ function Odometer() {
   );
 }
 
-/** 올라가는 숫자: 화면용 숫자는 낭독에서 빼고, 실제 값은 숨은 글로 읽힌다 */
-function Count({ value, width }: { value: number; width: string }) {
-  const label = value.toLocaleString("ko-KR");
+/** 본문 속 {숫자} 를 숫자 릴로 */
+function withReels(text: string) {
+  return text.split(/\{(\d+)\}/).map((part, i) => (i % 2 ? <Reel key={i} value={Number(part)} /> : part));
+}
+
+function SlateBody({ s: { body, bodyM } }: { s: Slate }) {
+  if (!bodyM) return <>{withReels(body)}</>;
   return (
     <>
-      <span className={styles.count} style={{ minWidth: width }} data-count={value} aria-hidden="true">
-        {label}
-      </span>
-      <span className={styles.srOnly}>{label}</span>
+      <span className={styles.bodyD}>{withReels(body)}</span>
+      <span className={styles.bodyM}>{withReels(bodyM)}</span>
     </>
   );
 }
 
-function SlateBody({ s: { counters, body, bodyM } }: { s: Slate }) {
-  if (counters) {
-    return (
-      <>
-        꿈꾸는 아리랑 AI 영상 공모전 · 출품 <Count value={462} width="2.9ch" />편 · AI꿈 플랫폼 참여자 <Count value={2384} width="4.4ch" />명
-      </>
-    );
-  }
-  if (!bodyM) return <>{body}</>;
-  return (
-    <>
-      <span className={styles.bodyD}>{body}</span>
-      <span className={styles.bodyM}>{bodyM}</span>
-    </>
-  );
-}
+const PETAL_PLANES = ["near", "mid", "far"] as const;
 
 const RAIL = [
   { id: "ch1", n: "01", label: "헐버트" },
@@ -270,6 +286,9 @@ const PEOPLE_ORDER = 200;
 
 export default function ScrollStory() {
   const root = useRef<HTMLElement>(null);
+  /* 고정용 자리(pinSpacer)를 처음부터 SSR 로 둔다 — ScrollTrigger 가 섹션을 다른 부모로 옮기지 않아
+     리프레시(load · fonts.ready)마다 이야기 안의 CSS 애니메이션이 처음부터 다시 시작되지 않는다 */
+  const spacerRef = useRef<HTMLDivElement>(null);
   const api = useRef<StoryApi | null>(null);
 
   // 1장 첫 장면(문 뒤의 사람들)만 미리 받는다 — 움직임 줄이기에서는 이 무대를 쓰지 않으므로 받지 않는다
@@ -280,10 +299,14 @@ export default function ScrollStory() {
     const el = root.current;
     if (!el) return;
     ScrollTrigger.config({ ignoreMobileResize: true });
-    const classic = new URLSearchParams(window.location.search).get("shatter") === "classic";
-    const scrollTo = (y: number, immediate = false) => {
+    const search = new URLSearchParams(window.location.search);
+    const classic = search.get("shatter") === "classic";
+    const feelA = search.get("feel") === "a";
+    // 프로그램 이동(레일·버튼 포커스)은 nav 로 표시한다 — 이동 중에는 속도 반응·충격이 울리지 않는다
+    const scrollTo = (y: number, immediate = false, duration = 1.6) => {
       const lenis = getLenis();
-      if (lenis) lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.6 });
+      const userData = { nav: true };
+      if (lenis) lenis.scrollTo(y, immediate ? { immediate: true, force: true, userData } : { duration, userData });
       else window.scrollTo({ top: y, behavior: immediate ? "auto" : "smooth" });
     };
 
@@ -291,28 +314,48 @@ export default function ScrollStory() {
     // 한가할 때 미리 디코드한다 — 등장 프레임에 디코드가 걸리지 않고, 뒤 장면 사진이 앞 장면과 대역폭을 다투지 않게.
     const idle: (cb: () => void) => number =
       "requestIdleCallback" in window ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 }) : (cb) => window.setTimeout(cb, 120);
-    // 화면이 바뀌어(태블릿 회전·창 넓히기) 새로 보이게 된 사진도 붙도록 여러 번 불러도 된다 — 붙인 사진은 data-src 가 지워진다
+    // 화면이 바뀌어(태블릿 회전·창 넓히기) 새로 보이게 된 사진도 붙도록 여러 번 불러도 된다 — 붙인 사진은 data-src 가 지워진다.
+    // 대기열은 하나만 돈다(pending). 빨리 훑어 내려가 다음 장이 예측되면 그 장의 묶음을 앞으로 당긴다 (spec §6.3)
     let alive = true;
+    let pending: HTMLImageElement[] = [];
+    let running = false;
+    const BATCH = 4;
+    const next = () => {
+      if (!alive) return;
+      const batch = pending.splice(0, BATCH).filter((img) => img.dataset.src);
+      if (!batch.length) {
+        running = false;
+        return;
+      }
+      running = true;
+      batch.forEach((img) => {
+        img.removeAttribute("data-loaded");
+        if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+        img.src = img.dataset.src!;
+        img.removeAttribute("data-src");
+      });
+      idle(() => {
+        Promise.all(batch.map((img) => img.decode().catch(() => {}))).finally(next);
+      });
+    };
+    let queued = false;
     const queue = () => {
       if (!alive || !window.matchMedia(MOTION_OK).matches) return;
-      const imgs = Array.from(el.querySelectorAll<HTMLImageElement>("[data-stage] img[data-src]"))
+      queued = true;
+      pending = Array.from(el.querySelectorAll<HTMLImageElement>("[data-stage] img[data-src]"))
         .filter((img) => img.offsetParent !== null)
         .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
-      const BATCH = 4;
-      const next = () => {
-        if (!alive) return;
-        const batch = imgs.splice(0, BATCH).filter((img) => img.dataset.src);
-        if (!batch.length) return;
-        batch.forEach((img) => {
-          if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-          img.src = img.dataset.src!;
-          img.removeAttribute("data-src");
-        });
-        idle(() => {
-          Promise.all(batch.map((img) => img.decode().catch(() => {}))).finally(next);
-        });
+      if (!running) next();
+    };
+    const prioritize = (chapter: number) => {
+      const range = CHAPTER_ORDERS[chapter];
+      if (!queued || !range) return;
+      const [lo, hi] = range;
+      const inCh = (img: HTMLImageElement) => {
+        const n = Number(img.dataset.order);
+        return n >= lo && n < hi;
       };
-      next();
+      pending = [...pending.filter(inCh), ...pending.filter((img) => !inCh(img))];
     };
     const mm = gsap.matchMedia();
     mm.add(
@@ -325,7 +368,7 @@ export default function ScrollStory() {
         const { motion, stacked, fine } = ctx.conditions as { motion: boolean; stacked: boolean; fine: boolean };
         // 움직임 줄이기: CSS 가 정적 문서를 보여 준다. JS 는 아무것도 하지 않는다.
         if (!motion) return;
-        const story = buildStory(el, { stacked, fine, classic }, scrollTo);
+        const story = buildStory(el, { stacked, fine, classic, feelA, spacer: spacerRef.current, onPredict: prioritize }, scrollTo);
         api.current = story;
         // 처음 한 번은 load 뒤에 붙인다. 그 뒤 화면 조건이 바뀌면 새로 보이게 된 사진을 바로 붙인다
         if (document.readyState === "complete") queue();
@@ -336,15 +379,44 @@ export default function ScrollStory() {
       },
     );
 
-    // 글꼴이 바뀌면 왼쪽 단의 높이가 달라진다 — 다 받은 뒤 다시 잰다
+    // 글꼴이 바뀌면 왼쪽 단의 높이가 달라진다 — 다 받은 뒤 다시 잰다.
+    // 다만 첫 화면(워드마크가 떠오르는 동안)에는 다시 재지 않는다: 첫 스크롤이나 2.4초 뒤, 둘 중 먼저 오는 때까지 미룬다
+    let ready = false;
+    let fontsDone = false;
     const refresh = () => alive && ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh).catch(() => {});
-    document.fonts?.load(`600 24px ${serifKr.style.fontFamily}`, "함께보는순간").then(refresh).catch(() => {});
+    const release = () => {
+      if (ready) return;
+      ready = true;
+      window.removeEventListener("scroll", release);
+      if (fontsDone) refresh();
+    };
+    const releaseTimer = window.setTimeout(release, 2400);
+    window.addEventListener("scroll", release, { passive: true });
+    document.fonts?.ready
+      .then(() => {
+        fontsDone = true;
+        if (ready) refresh();
+      })
+      .catch(() => {});
+
+    // 사진은 다 받은 뒤 220ms 동안 떠오른다 (그 전에는 LQIP·종이색 바탕이 보인다). 빈 GIF 자리표시는 세지 않는다
+    const markLoaded = (img: HTMLImageElement) => {
+      if (img.complete && img.naturalWidth > 1) img.setAttribute("data-loaded", "");
+    };
+    const onLoad = (e: Event) => {
+      const t = e.target;
+      if (t instanceof HTMLImageElement && t.hasAttribute("data-img")) markLoaded(t);
+    };
+    el.addEventListener("load", onLoad, true);
+    el.querySelectorAll<HTMLImageElement>("img[data-img]").forEach(markLoaded);
 
     if (document.readyState !== "complete") window.addEventListener("load", queue, { once: true });
 
     return () => {
       alive = false;
+      window.clearTimeout(releaseTimer);
+      window.removeEventListener("scroll", release);
+      el.removeEventListener("load", onLoad, true);
       window.removeEventListener("load", queue);
       mm.revert();
     };
@@ -355,8 +427,9 @@ export default function ScrollStory() {
     const target = document.getElementById("vision");
     if (!target) return;
     e.preventDefault();
+    api.current?.hold(400);
     const lenis = getLenis();
-    if (lenis) lenis.scrollTo(target, { offset: -68, immediate: true, force: true });
+    if (lenis) lenis.scrollTo(target, { offset: -68, immediate: true, force: true, userData: { nav: true } });
     else target.scrollIntoView();
     target.focus({ preventScroll: true });
   };
@@ -364,7 +437,8 @@ export default function ScrollStory() {
   const noscriptCss = `.${styles.stage}{display:none!important}.${styles.static}{display:block!important}.${styles.story}{height:auto!important;overflow:visible!important}`;
 
   return (
-    <section ref={root} className={cx(styles.story, serifKr.variable)} aria-label="우리의 프로젝트">
+    <div ref={spacerRef} className={styles.pinSpacer}>
+    <section ref={root} className={styles.story} aria-label="우리의 프로젝트">
       {/* 홈의 제목 — 움직임·정적 문서·스크립트 없음 어느 경우에도 하나만 있다 */}
       <h1 className={styles.srOnly}>함께봄 — 사람이 모이면, 봄이 됩니다</h1>
       <noscript dangerouslySetInnerHTML={{ __html: `<style>${noscriptCss}</style>` }} />
@@ -378,15 +452,18 @@ export default function ScrollStory() {
 
         {/* 03 배경: AI 영상 크리에이터 작업 장면(AI로 만든 영상, 실제 인물 아님) — 무대 후반에 받고, 벽이 깨질 때만 재생한다 */}
         <div className={styles.videoLayer} data-video aria-hidden="true">
-          <video className={styles.video} muted loop playsInline preload="none" data-video-el>
-            <source src="/videos/ch2-creators-720.mp4" type="video/mp4" media={STACKED_MEDIA} />
-            <source src="/videos/ch2-creators.mp4" type="video/mp4" />
-          </video>
+          {/* 벽이 깨질 때의 울림·당겨 들어감은 이 감싸개(사방 12px 여유)에만 — 아래로 걷히는 clip-path 밑의 <video> 에는 transform 을 두지 않는다 */}
+          <div className={styles.videoFx} data-fx="video">
+            <video className={styles.video} muted loop playsInline preload="none" data-video-el>
+              <source src="/videos/ch2-creators-720.mp4" type="video/mp4" media={STACKED_MEDIA} />
+              <source src="/videos/ch2-creators.mp4" type="video/mp4" />
+            </video>
+          </div>
           <div className={styles.videoShade} />
         </div>
 
         {/* ── 03 AI 영상 제작: 벽과 파편 ── */}
-        <div className={styles.wall} aria-hidden="true">
+        <div className={styles.wall} data-wall aria-hidden="true">
           {SHARDS.map((s) => (
             <div
               key={s.i}
@@ -400,6 +477,9 @@ export default function ScrollStory() {
               <path key={i} d={d} data-crack />
             ))}
           </svg>
+        </div>
+        {/* 벽 글귀는 벽 바깥 형제 — 부서질 때 벽이 울려도 글은 흔들리지 않는다 (글은 어떤 충격의 대상도 아니다) */}
+        <div className={styles.wallTextLayer} aria-hidden="true">
           <p className={styles.wallText} data-wall-text>
             <Line>비싸고, 느리고, 어려운</Line>
             <Line>
@@ -412,17 +492,22 @@ export default function ScrollStory() {
         </div>
         <p className={styles.srOnly}>비싸고, 느리고, 어려운 늘 하던 방식을 깨뜨립니다.</p>
 
-        {/* ── 04 별님: 꽃잎 ── */}
-        {PETALS.map((p) => (
-          <span
-            key={p.i}
-            className={cx(styles.petal, p.i >= 10 && styles.petalExtra)}
-            style={{ "--s": `${p.size}px`, "--fd": `${p.flutter}s`, "--fdl": `${p.delay}s` } as Vars}
-            data-petal
-            aria-hidden="true"
-          >
-            <span className={styles.petalInner} data-hue={p.hue} />
-          </span>
+        {/* ── 04 별님: 꽃잎 — 깊이 판 셋(가까움 22px · 중간 16px · 멂 10px). 판은 손맛(바람)만 움직이고,
+            꽃잎 하나하나의 궤적은 타임라인, 펄럭임은 CSS 가 맡는다 ── */}
+        {PETAL_PLANES.map((plane, tier) => (
+          <div key={plane} className={styles.petalPlane} data-fx={`petals-${plane}`} aria-hidden="true">
+            {PETALS.filter((p) => p.tier === tier).map((p) => (
+              <span
+                key={p.i}
+                className={cx(styles.petal, p.i >= 10 && styles.petalExtra)}
+                style={{ "--s": `${p.size}px`, "--fd": `${p.flutter}s`, "--fdl": `${p.delay}s` } as Vars}
+                data-petal
+                data-i={p.i}
+              >
+                <span className={styles.petalInner} data-hue={p.hue} />
+              </span>
+            ))}
+          </div>
         ))}
 
         {/* 글·사진 층(100svh): 휴대폰 주소창이 접혀도 글은 늘 보이는 영역 안에 있다 */}
@@ -448,6 +533,17 @@ export default function ScrollStory() {
           <span className={styles.railBar} aria-hidden="true">
             <span data-railbar-fill />
           </span>
+
+          {/* 첫 화면의 사람들: 봄이 내려앉은 뒤 문 뒤의 그 아이들이 인화처럼 옅게 떠오른다 (사람의 기척).
+              첫 장면 사진과 같은 파일·같은 후보(srcset·sizes)라 새로 받지 않는다. 첫 스크롤에 문이 오면 걷힌다 */}
+          <div className={styles.ghost} data-ghost aria-hidden="true">
+            <div className={styles.ghostIn} data-intro-anim>
+              <picture>
+                <source media={REDUCED} srcSet={BLANK_GIF} />
+                <img src={h1.src} srcSet={srcSetOf(h1)} sizes={HERO_SIZES} alt="" width={h1.w} height={h1.h} decoding="async" />
+              </picture>
+            </div>
+          </div>
 
           {/* ── 01 헐버트 프로젝트 · 02 꿈꾸는 아리랑: 하나의 뷰파인더가 사람들을 차례로 담는다 ── */}
           <div className={styles.ch1} data-ch1>
@@ -497,6 +593,9 @@ export default function ScrollStory() {
               <div className={cx(styles.plate, styles.doors)} style={{ "--a": h1.a, "--cap": `${h1.cap}px` } as Vars} data-doors aria-hidden="true">
                 <span className={cx(styles.door, styles.doorL)} data-door="l" />
                 <span className={cx(styles.door, styles.doorR)} data-door="r" />
+                {/* 두 문짝 사이의 틈빛 — 문이 열리기 직전 가늘어졌다가 쏟아진다 */}
+                <span className={styles.seamGlow} data-seam-glow />
+                <span className={styles.seam} data-seam />
               </div>
             </div>
 
@@ -544,7 +643,6 @@ export default function ScrollStory() {
                             <Odometer />
                           </Line>
                         )}
-                        <Line className={styles.slateIndex}>{s.index}</Line>
                         <Line className={styles.slateKicker}>{s.kicker}</Line>
                         <h3 className={styles.slateTitle}>
                           <Line>{s.title}</Line>
@@ -567,39 +665,76 @@ export default function ScrollStory() {
             </div>
           </div>
 
-          {/* 0장: 워드마크 — 첫 페인트부터 CSS 로 떠오른다 */}
-          <div className={styles.wordmark} aria-hidden="true">
-            <span className={styles.letter} data-letter="0">
-              <span className={styles.letterInner}>함</span>
-              <span className={styles.letterInner}>께</span>
-            </span>
-            <span className={cx(styles.letter, styles.letterSpring)} data-letter="2">
-              <span className={styles.letterInner}>봄</span>
-            </span>
+          {/* 0장: 워드마크 — 첫 페인트부터 CSS 만으로 (spec §3.1, JS 없이 하이드레이션 중에도 60fps).
+              층마다 주인이 하나다: [data-fx=wm] 들숨(손맛) › 착지 울림(CSS) › 숨쉬기(CSS) › [data-letter] 벌어짐(타임라인)
+              › [data-letter-px] 카메라 통과(타임라인) › 떠오름·내려앉음(CSS) › 글자 */}
+          <div className={styles.wordmark} data-fx="wm" aria-hidden="true">
+            <div className={styles.wmShake} data-intro-anim>
+              <div className={styles.wmDolly} data-intro-anim>
+                <span className={styles.letter} data-letter="0">
+                  <span className={styles.px} data-letter-px>
+                    <span className={styles.nudge} data-intro-anim>
+                      <span className={styles.riseMask}>
+                        <span className={styles.rise} data-intro-anim>
+                          <Glyph d={WORDMARK.ham} />
+                        </span>
+                      </span>
+                      <span className={styles.riseMask}>
+                        <span className={cx(styles.rise, styles.rise2)} data-intro-anim>
+                          <Glyph d={WORDMARK.kke} />
+                        </span>
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                <span className={styles.letter} data-letter="2">
+                  <span className={styles.px} data-letter-px>
+                    <span className={styles.slam} data-intro-anim>
+                      <Glyph d={WORDMARK.bom} />
+                      {/* 봄빛: 「봄」 윤곽선 마스크 안에서 빛띠가 지나가고 봄빛이 차오른다 */}
+                      <span className={styles.bomLight} style={{ WebkitMaskImage: BOM_MASK, maskImage: BOM_MASK }}>
+                        <span className={styles.bomFill} data-intro-anim />
+                        <span className={styles.bomBand} data-intro-anim />
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                <span className={styles.baseline} data-intro-anim />
+              </div>
+            </div>
           </div>
-          {/* 바깥 p 는 스크롤(GSAP), 안쪽 span 은 첫 페인트 페이드(CSS) — 같은 노드를 두 곳에서 움직이지 않는다 */}
+          {/* 바깥 p 는 스크롤(GSAP), 안쪽 span 들은 첫 페인트(CSS) — 같은 노드를 두 곳에서 움직이지 않는다 */}
           <p className={styles.intro} data-intro>
-            <span className={styles.introInner}>
+            <span className={styles.introWho} data-intro-anim>
+              AI 영상을 만들고, 사람이 모이는 자리를 엽니다
+            </span>
+          </p>
+          <div className={styles.introFoot} data-intro-foot>
+            <span className={styles.introSub} data-intro-anim>
               함께봄이 만들어 온 프로젝트
-              <span className={styles.scrollHint} aria-hidden="true">
-                <span className={styles.hintLine} />
+            </span>
+            <span className={styles.scrollHint} data-hint aria-hidden="true">
+              <span className={styles.hintIn} data-intro-anim>
+                <span className={styles.hintLine}>
+                  <span className={styles.hintFill} data-hint-fill />
+                </span>
                 스크롤
               </span>
             </span>
-          </p>
+          </div>
 
-          {/* ── 04~마무리: AI 영상 크리에이터 (AI로 만든 이미지 — 사람마다 이름·팀을 달지 않는다) ── */}
+          {/* ── 04~마무리: 함께봄이 만든 영상 「프리랜서 모집송」 속 장면 (실제 직원·별님으로 소개하지 않는다 — 이름·팀 라벨 없음) ── */}
           <div className={styles.people} style={{ "--n": PEOPLE.length } as Vars} data-people>
             {PEOPLE.map((p, i) => (
               <figure key={p.src} className={styles.person} data-person>
                 <div className={styles.personMask} data-mask>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    {...deferred(p.src800, `${p.src800} 800w, ${p.src} 1600w`, PEOPLE_ORDER + i)}
+                    {...deferred(p.src800, `${p.src800} 800w, ${p.src} ${p.w}w`, PEOPLE_ORDER + i)}
                     sizes={PEOPLE_SIZES}
-                    alt=""
-                    width={800}
-                    height={446}
+                    alt={`${p.alt} — ${PEOPLE_NOTE}`}
+                    width={p.w}
+                    height={p.h}
                     fetchPriority="low"
                     decoding="async"
                     style={{ objectPosition: p.pos }}
@@ -619,7 +754,9 @@ export default function ScrollStory() {
               <ChapterHead num="03" title="AI 영상 제작" />
               <p className={styles.chDesc} data-desc>
                 노래광고영상부터 기업 홍보 영상까지, AI로 더 빠르고 가볍게 만듭니다.
-                <span className={styles.chFact}>누적 제작 영상 400편 이상</span>
+                <span className={styles.chFact}>
+                  누적 제작 영상 <Reel value={400} />편 이상
+                </span>
               </p>
             </div>
             <div className={styles.chapter} data-chapter="2">
@@ -669,7 +806,14 @@ export default function ScrollStory() {
               <Line>사람이 모이면,</Line>
               <Line>
                 <span className={styles.swashWrap}>
-                  봄<span className={styles.swash} data-swash aria-hidden="true" />
+                  {/* 수미상관: 첫 화면에서 「봄」을 지나간 그 빛띠가 마지막 「봄」 위를 한 번 지나간다 */}
+                  <span className={styles.finalBom}>
+                    봄
+                    <span className={styles.bomSweep} data-bom-sweep aria-hidden="true">
+                      봄
+                    </span>
+                  </span>
+                  <span className={styles.swash} data-swash aria-hidden="true" />
                 </span>
                 이 됩니다.
               </Line>
@@ -690,5 +834,6 @@ export default function ScrollStory() {
       {/* 움직임 줄이기 · 스크립트 없음: 같은 이야기를 차분한 문서로 */}
       <StoryStatic />
     </section>
+    </div>
   );
 }

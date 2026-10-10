@@ -161,6 +161,8 @@
 
 /* 스크롤 이야기(봄빛으로 끝난다) 바로 뒤의 첫 구역: 봄빛에서 종이로 이어 받는다 — 경계선이 생기지 않게 */
 .sectionHandoff {
+  /* 이야기의 마지막 프레임(봄빛 바탕) 바로 아래에서 시작한다 — 위 여백을 줄여 빈 봄빛 띠가 길게 남지 않게 */
+  padding-top: clamp(56px, 7vw, 96px);
   background: linear-gradient(180deg, var(--r-spring-soft), var(--r-paper) min(320px, 40vh));
 }
 
@@ -470,37 +472,52 @@
   gap: 16px;
 }
 
+/* 카드 위계: 번호 → 큰 제목 → 설명이 위에서부터 한 덩어리로 읽힌다 (위쪽이 비어 보이지 않게).
+   아래쪽 봄빛 선은 「함께」의 세 갈래를 잇는 장식이다 */
 .meaningCard {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 240px;
-  padding: 32px 28px 30px;
+  gap: 14px;
+  padding: clamp(28px, 2.6vw, 36px) clamp(24px, 2.4vw, 32px) clamp(30px, 2.8vw, 40px);
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--r-line);
+  overflow: hidden;
+}
+
+.meaningCard::after {
+  content: "";
+  position: absolute;
+  left: clamp(24px, 2.4vw, 32px);
+  right: clamp(24px, 2.4vw, 32px);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--r-spring);
+  opacity: 0.85;
 }
 
 .meaningNo {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   color: #a2600b;
   font-variant-numeric: tabular-nums;
 }
 
 .meaningCard h3 {
-  margin: auto 0 12px;
-  padding-top: 40px;
-  font-size: clamp(26px, 2.4vw, 34px);
+  margin: 0;
+  font-size: clamp(30px, 3vw, 42px);
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .meaningCard p {
   margin: 0;
-  font-size: 16px;
+  font-size: clamp(16px, 1.25vw, 18px);
   line-height: 1.65;
   color: var(--r-muted);
 }
@@ -844,12 +861,12 @@
   }
 
   .meaningCard {
-    min-height: 0;
-    padding: 24px 22px;
+    gap: 10px;
+    padding: 24px 22px 28px;
   }
 
   .meaningCard h3 {
-    padding-top: 18px;
+    font-size: 28px;
   }
 
   .briefingBand {

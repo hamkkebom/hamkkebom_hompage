@@ -1,0 +1,10 @@
+/* 자동 생성: node scripts/make-home-assets.mjs — 손으로 고치지 않는다.
+   장면 사진의 24px 미리보기(LQIP). 사진이 아직 오지 않은 프레임에도 빈 종이 대신 흐린 사진이 보인다. */
+export const LQIP: Record<string, string> = {
+  h1: "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAACQBQCdASoYABMAPu1sqVGppaOiqAqpMB2JaQAIEC6dzimA4mm8+YVPCx2tM0dP/WJuQe+ZUAD+zftuYot+zz+DAg06ovLV/SP6qwnhQX8xpRZvlKOQUVX3HcvlZfDVC/ZpLGWJaBHFctLTKxGSGAhiNLqkuWA4Ff4v+/G8LiUhfDvPzuD7+7IAwA2AL+3vTuAwrKHQSgIWpu3O9oyau+AKz7FVbwdEKJiIcwro3KORSsh/tiIAAAAA",
+  h2: "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBACdASoYABAAPu1iqU2ppaOiMAgBMB2JaQAAV+dkK5K3TK8MckD5AAD+qEP4y33VzjbI/bcGrhT+Q1xRHdPk3F/wJD4+9gvgVkwYuk5Vn6Pd6qpd/3vy9n9c77hHvtJzK27G0EcPonDc8nFsklP18dYsQOdLZvWSuYafzzfM+hDosPuYSQFp44AAAA==",
+  h3: "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAwBQCdASoYABUAPu1sqlEppaOiqAqpMB2JZQCo9dwAertjekrCpadRUjDH/uCfaG1PQAD+S1ZX77gc5vD9+CZaVGtmdL/rl4ZO0YFWelNTz+3JQix5+KA7OZVnJYutCp4L4sjerdLUaZXnLpwkPuxqKH4TAqHfulANLBcUkxAcPmRN+xhe0C9xeLTkHag9UGQ7PugGjIdb+4SrB2dZHtyJmcl68QKPuiVW35NwGwyIgAAA",
+  h3p: "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABQBQCdASoYACAAPu1qr1CppiQiqAqpMB2JaQAD5gMzXtbs/lRreM7ti30hzt8XxumylwAA/vYJy0z6wdv4DtjTU60Q6aWVUzeui0jCvZtZsm7SECmRh1Oqbz7KtzQDqXVbyndU9ZmlE2Xs/hBBf3QFQc0YsVZUzv9933sz9t2fmvv7kD1kgSf/rLdrzk7oZoz+8mjuZ3lD/ZWBOWyViLKnODAkaCavTc2m78x7kZHbkCAbBnLfr8QA",
+  h4: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABwBACdASoYACQAPu1oqlAppaOiqqoBMB2JZwAAPZAPDXSaWzqdSOhOmBHOgAD+7TWbPnvWw134l9et1AtPZhNkno5pGvSeK84qUVQdgQFXOf55u/WCMwnYAIgcGr8NvzjIAAAA",
+  h5: "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAAAwBACdASoYAA0APu1kqU2ppaQiMAgBMB2JbAAD5bnablT44DFTvMSUR4AA/rs1MwjwucK71JXgFoGTKxEllUmsJjkCpkQMB3Cdq6SRgpFf2t28li9IW2OrKucUNn4s/VT1O2In+qyH7t29/5riZhpvu5YJf9lmOZs6ebjkczWzYdiyf8BPKGxLBOS33sYAY+vWxP/ohlJ5pOF2IzP/OdT2jO/xOPBCFR8HzqXCSv0+8j9I7914B4JAAAA=",
+};
