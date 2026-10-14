@@ -83,10 +83,10 @@ const INCOME = [
 
 const EXTRA_INCOME = [
   "헐버트 인물 해설사",
-  "헐버트 한옥 파트타이머 (잡화점·카페)",
+  "헐버트 한옥 운영 참여 기회 (잡화점·카페)",
   "AI 스튜디오 현장 제작",
-  "한옥 수리·보수 현장 파트타임",
-  "협력 기업 아르바이트·계약직·정규직 연계",
+  "한옥 수리·보수 현장 참여 기회",
+  "협력 기업 프로젝트 참여 기회 안내",
   "영상제작 공동 사무실 참여",
   "공모전 상금 도전 · 기획 운영 참여",
   "추가 영상 제작 (기도송 등)",
@@ -98,20 +98,22 @@ const LADDER = [
   {
     step: "3단계",
     title: "나투사",
-    desc: "함께봄의 인적 인프라와 노하우로, 안전하게 내 일자리를 만들어 보는 창업 체험입니다.",
+    // 참여·투자 조건은 모집(매칭설명회) 흐름에서 다루지 않는다 — 짧은 안내만 두고 따로 설명한다
+    desc: "함께봄의 인적 인프라와 노하우를 바탕으로 내 일을 직접 꾸려 보는 창업 체험입니다. 참여 방법은 따로 안내합니다.",
   },
   { step: "4단계", title: "꿈투사", desc: "체험을 넘어 실제 창업에 도전할 기회를 엽니다." },
   {
     step: "5단계",
     title: "또 하나의 함께봄",
-    desc: "새 법인·사단법인을 세우고, 7일경제연구소에 함께 참여합니다.",
+    // 약속이 아니라 지향 — 아직 이루어지지 않은 일은 목표로 쓴다
+    desc: "새 법인·사단법인을 세우고, 7일경제연구소에 함께 참여하는 것을 목표로 합니다.",
   },
 ];
 
 const VALUES = [
   {
     title: "내 삶과 꿈을 위한 시간",
-    desc: "주 4~3일 근무를 지향합니다. 일하는 시간만큼 나를 위한 시간도 소중하니까요.",
+    desc: "주 4~3일 일하는 리듬을 지향합니다. 일하는 시간만큼 나를 위한 시간도 소중하니까요.",
   },
   {
     title: "옆 코너도 밀어주는 상생주의",
@@ -133,8 +135,9 @@ const VISION = [
     desc: "모인 제작자들과 함께 AI 드라마·AI 영화를 만들고, AI 스타를 발굴하고 키웁니다.",
   },
   {
-    title: "일자리를 지키는 동반자",
-    desc: "AI 저작권 시대에 우리가 만든 것의 권한과, 사람의 진짜 일자리를 함께 지킵니다.",
+    // 일자리를 보장·보호한다는 약속으로 읽히지 않게 (모집 흐름 옆이므로 노무 검토 전까지 지향으로 쓴다)
+    title: "사람의 일을 함께 고민하는 동반자",
+    desc: "AI 저작권 시대에 우리가 만든 것의 권한과, 사람의 일자리와 권리를 함께 고민합니다.",
   },
 ];
 
@@ -156,8 +159,8 @@ const FAQ = [
     a: "함께봄이 AI 영상 교육을 함께 제공합니다. 설명회에서 진행 방식과 필요한 준비를 충분히 확인하신 뒤 참여 여부를 정하시면 돼요.",
   },
   {
-    q: "근무 방식은요?",
-    a: "함께봄은 주 4~3일 근무를 지향합니다. 구체적인 일정과 방식은 매칭설명회에서 함께 이야기해요.",
+    q: "어떤 형태로 함께 일하나요?",
+    a: "별님은 함께봄과 프리랜서(위탁 제작) 계약으로 영상을 만듭니다. 고용 계약이 아니며, 일정은 주 4~3일 작업을 지향해요. 구체적인 조건은 매칭설명회에서 함께 이야기해요.",
   },
   {
     q: "설명회 시간과 장소는 어떻게 알 수 있나요?",
@@ -178,15 +181,15 @@ export default async function JoinPage() {
         <section className={styles.hero} aria-labelledby="join-hero-title">
           <div className={`${styles.container} ${styles.heroGrid}`}>
             <div>
-              <p className={styles.eyebrow}>크리에이터 모집 · 매칭설명회</p>
+              <p className={styles.eyebrow}>일자리창출사업 · 크리에이터 모집</p>
               <h1 id="join-hero-title" className={styles.heroTitle}>
-                내 손으로 만드는 소득,
+                내 손으로 만드는 영상,
                 <br />
-                <span className={styles.accent}>함께 만드는 일자리</span>
+                <span className={styles.accent}>함께 일할 기회</span>
               </h1>
               <p className={styles.heroLead}>
-                한 번 하고 끝나는 일이 아니라, 계속 이어지는 소득 구조를 함께 만듭니다. 함께봄 매칭설명회는 AI 영상으로
-                직접 소득을 만들고, 지속 가능한 일자리를 함께 일궈 갈 사람들이 모이는 자리입니다.
+                한 번 하고 끝나는 일이 아니라, 프로젝트 단위로 함께 이어 갈 기회를 엽니다. 함께봄 매칭설명회는 AI 영상으로
+                함께 일하고 함께 창업할 사람들이 모이는 자리입니다.
               </p>
               <div className={styles.heroCtas}>
                 <a href="#apply" className={styles.btnPrimary}>
@@ -196,6 +199,10 @@ export default async function JoinPage() {
                   어떻게 진행되나요?
                 </a>
               </div>
+              {/* 고용·소득을 약속하지 않는다 — 참여 형태와 「보장되지 않음」을 신청 버튼 바로 아래에 한 줄로 */}
+              <p className={styles.heroNote}>
+                프리랜서(위탁 제작) 참여 · 소득은 제작량과 성과에 따라 달라지며 보장되지 않습니다.
+              </p>
             </div>
 
             <aside className={styles.heroCard} aria-label="매칭설명회 일정">
@@ -223,8 +230,8 @@ export default async function JoinPage() {
             <p className={styles.eyebrow}>함께봄은</p>
             <h2 id="join-about-title" className={styles.statement}>
               취업은 어렵고 창업은 두려운 크리에이터에게,
-              <br className={styles.brDesktop} /> <span className={styles.accent}>안전한 일자리와 창업의 기회</span>를
-              만드는 플랫폼입니다.
+              <br className={styles.brDesktop} /> <span className={styles.accent}>함께 일하고 함께 창업할 기회</span>를
+              여는 플랫폼입니다.
             </h2>
             <ul className={styles.aboutPoints}>
               <li>
@@ -232,12 +239,12 @@ export default async function JoinPage() {
                 <span>함께 제작하고, 함께 확인하고, 함께 성장하는 동료가 있습니다.</span>
               </li>
               <li>
-                <strong>안전하게</strong>
+                <strong>부담 없이</strong>
                 <span>함께봄의 인프라와 노하우 위에서 부담을 줄이고 시작합니다.</span>
               </li>
               <li>
                 <strong>오래가게</strong>
-                <span>한 번의 일감이 아니라 이어지는 일과 소득을 만듭니다.</span>
+                <span>한 번의 일감으로 끝나지 않도록, 이어서 참여할 기회를 함께 찾습니다.</span>
               </li>
             </ul>
           </div>
@@ -341,7 +348,7 @@ export default async function JoinPage() {
                 이렇게 만들어집니다
               </h2>
               <p className={styles.sectionLead}>
-                제작료 하나에만 기대지 않도록, 여러 갈래의 소득을 함께 만들어 갈 수 있게 구조를 설계했어요.
+                제작료 하나에만 기대지 않도록, 여러 갈래로 참여할 수 있게 구성했어요.
               </p>
             </header>
 
@@ -363,8 +370,10 @@ export default async function JoinPage() {
 
               <article className={`${styles.card} ${styles.incomeWide}`}>
                 <span className={styles.cardNo}>04</span>
-                <h3 className={styles.cardTitle}>추가 소득 기회</h3>
-                <p className={styles.cardText}>영상 밖에서도, 함께봄이 여는 현장과 프로젝트에 참여할 수 있어요.</p>
+                <h3 className={styles.cardTitle}>추가 참여 기회</h3>
+                <p className={styles.cardText}>
+                  영상 밖에서도, 함께봄이 여는 현장과 프로젝트에 참여할 수 있어요. 참여 형태와 조건은 항목별로 따로 안내합니다.
+                </p>
                 <ul className={styles.chips}>
                   {EXTRA_INCOME.map((t) => (
                     <li key={t}>{t}</li>
@@ -374,7 +383,8 @@ export default async function JoinPage() {
             </div>
 
             <p className={styles.notice} role="note">
-              소득은 개인의 제작량과 성과에 따라 달라지며 보장되지 않습니다. 구체적인 조건은 매칭설명회에서 안내합니다.
+              별님은 함께봄과 프리랜서(위탁 제작) 계약으로 함께 일합니다. 소득은 개인의 제작량과 성과에 따라 달라지며 보장되지
+              않습니다. 구체적인 조건은 매칭설명회에서 안내합니다.
             </p>
           </div>
         </section>
@@ -390,7 +400,7 @@ export default async function JoinPage() {
                 상생 성장
               </h2>
               <p className={styles.sectionLead}>
-                영상을 납품하고 끝나는 관계가 아닙니다. 한 단계씩 올라가며 내 일자리, 그리고 내 회사를 함께 만들어 갑니다.
+                영상을 납품하고 끝나는 관계가 아닙니다. 한 단계씩 올라가며 내 일, 그리고 내 회사를 만들어 갈 기회를 함께 엽니다.
               </p>
             </header>
 
@@ -435,9 +445,9 @@ export default async function JoinPage() {
             <header className={styles.sectionHead}>
               <p className={styles.eyebrow}>비전</p>
               <h2 id="join-vision-title" className={styles.sectionTitle}>
-                AI 시대의 일자리를 지키는
+                AI 시대, 사람의 일을
                 <br />
-                콘텐츠 제국
+                함께 만드는 콘텐츠 제국
               </h2>
             </header>
             <div className={styles.visionGrid}>

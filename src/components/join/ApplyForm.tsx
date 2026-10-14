@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { EMAIL_REGEX, INTEREST_OPTIONS, LIMITS, PHONE_REGEX, formatSessionDate } from "@/lib/briefing";
+import { EMAIL_REGEX, INTEREST_LABELS, INTEREST_OPTIONS, LIMITS, PHONE_REGEX, formatSessionDate } from "@/lib/briefing";
 import styles from "./join.module.css";
 
 export type SessionOption = {
@@ -345,7 +345,7 @@ export default function ApplyForm({ sessions }: { sessions: SessionOption[] }) {
                 onChange={() => toggleInterest(option)}
                 className={styles.visuallyHidden}
               />
-              <span>{option}</span>
+              <span>{INTEREST_LABELS[option] ?? option}</span>
             </label>
           ))}
         </div>

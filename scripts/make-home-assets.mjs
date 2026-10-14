@@ -34,6 +34,7 @@ const LQIP = {
   h3: "ch1/archive/hulbert-frame-02-window.webp",
   h3p: "ch1/archive/hulbert-portrait.webp",
   h4: "ch1/archive/arirang-exhibition-poster.webp",
+  hk: "ch1/platforms/aikkum-arirang-keyvisual.webp",
   h5: "ch1/platforms/arirang-entry-maskdance-crowd.webp",
 };
 

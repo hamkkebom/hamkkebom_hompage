@@ -1,32 +1,31 @@
 import Link from "next/link";
 import { MEDIA_POSTS } from "@/data/media-posts";
+import { BRIEFING_NONE } from "./schedule";
+import { BUSINESSES, HULBERT_CREDIT, PEOPLE, PEOPLE_NOTE, STORY_NAME, heroById } from "./storyData";
 import styles from "./site.module.css";
 
+/* 서비스 = 고객이 주문할 수 있는 것. 모두 03 AI 콘텐츠사업의 서비스다 — 사업 번호(01–04)와 겹치지 않게 번호를 달지 않는다 */
 const SERVICES = [
   {
-    no: "01",
     title: "AI 영상 제작",
     desc: "광고영상, 노래광고영상, 숏폼, 뮤직비디오까지. 기획부터 납품까지 AI로 빠르게 만듭니다.",
     tags: ["노래광고영상", "브랜드 필름", "숏폼", "AI 뮤직비디오"],
     href: "/services/video",
   },
   {
-    no: "02",
     title: "AI 홈페이지 제작",
     desc: "랜딩페이지부터 홈페이지, 쇼핑몰, 플랫폼까지. 기획·디자인·개발을 AI로 한 번에.",
     tags: ["랜딩페이지", "기업 홈페이지", "이커머스", "플랫폼"],
     href: "/services/planning",
   },
   {
-    no: "03",
     title: "AI 마케팅",
     desc: "콘텐츠 생성부터 광고 운영, 플레이스·SNS 관리까지. 만든 것이 팔리도록 알립니다.",
     tags: ["콘텐츠 생성", "퍼포먼스 광고", "플레이스", "SNS"],
     href: "/services/marketing",
   },
   {
-    no: "04",
-    title: "AI 교육",
+    title: "기업 AI 교육",
     desc: "기업 맞춤 AI 교육과 실습. 배운 사람이 함께봄과 함께 일하는 크리에이터로 자랍니다.",
     tags: ["기업 교육", "AI 툴 실습", "퍼스널브랜딩"],
     href: "/services/education",
@@ -43,50 +42,132 @@ const WORKS = [
   { id: "It4FXs2A6cc", title: "꿈꾸는 아리랑 공모전 참가작", kind: "AI 뮤직비디오" },
 ];
 
-const PROJECTS = [
+/* ── 함께봄의 네 가지 사업 (#business) ──
+   이야기(ScrollStory)를 건너뛴 사람을 위한 한눈 요약. 이름·순서·부제는 이야기와 같은 BUSINESSES 를 쓰고, 문장은 이야기와 겹치지 않게 짧게 쓴다.
+   프로젝트(이름·기간이 있는 항목)와 숫자는 검증된 사실만. 날짜로 바뀌는 상태(사진전 운영 중 · 설명회 날짜)는 서버가 정해 props 로 준다. */
+type BizItem = {
+  name: string;
+  /** 한 덩어리씩 줄바꿈 없이 · 로 잇는다 (날짜 범위가 「2026.08.24 –」 / 「11.30」으로 갈라지지 않게) */
+  meta?: string[];
+  /** photo: 사진전 — 서버가 정한 운영 여부로 「운영 중」/(11.30 이후)「2026 전시」 · past: 늘 「지난 전시」 */
+  status?: "photo" | "past";
+  /** 매칭설명회 — 남은 날짜를 칩으로 */
+  dates?: boolean;
+};
+type BizLink = { label: string; href: string; external?: boolean };
+type BizCard = {
+  slug: string;
+  /** srcSet: 작은 파생본이 있으면 함께 — 카드 폭(데스크톱 절반 · 휴대폰 전체)에 맞는 것을 고른다 */
+  image: { src: string; w: number; h: number; pos?: string; alt: string; srcSet?: string };
+  caption: string;
+  desc: string;
+  items: BizItem[];
+  credit?: string;
+  links: BizLink[];
+};
+
+/** 카드 사진의 표시 폭: 두 칸(≥768px)이면 화면의 절반 남짓, 한 칸이면 화면 전체 */
+const BIZ_SIZES = "(max-width: 767px) 100vw, 50vw";
+/* 이야기 첫 장면의 조선 기록 사진(1152px 원본 + 800px 파생본) — 600px 액자 사진을 넓은 카드에 키우면 흐려진다 */
+const H1 = heroById("h1");
+const JOBS_PHOTO = PEOPLE[0];
+
+const BUSINESS_CARDS: BizCard[] = [
   {
-    label: "전시 · 운영 중",
-    title: "헐버트 사진전 「고종의 밀사, 조선을 담다」",
-    desc: "한글을 사랑한 미국인 호머 헐버트가 남긴 조선의 기록을 사진전으로 선보입니다.",
-    meta: "2026.08.24 – 11.30 · 서촌 한옥",
-    image: "/renewal/hanok-wall.webp",
+    slug: "culture",
+    image: {
+      src: H1.src,
+      srcSet: `${H1.src800} 800w, ${H1.src} ${H1.w}w`,
+      w: H1.w,
+      h: H1.h,
+      pos: "50% 40%",
+      alt: H1.alt,
+    },
+    caption: H1.caption,
+    desc: "한글을 사랑한 미국인 호머 헐버트가 남긴 기록을, 서촌 한옥의 전시로 사람들과 나눕니다.",
+    items: [
+      { name: "헐버트 사진전 「고종의 밀사, 조선을 담다」", meta: ["2026.08.24 – 11.30", "서촌 한옥"], status: "photo" },
+      { name: "헐버트 유물전", meta: ["서촌 한옥"] },
+      { name: "아리랑 전시 「아리랑, 130년 전 한국의 보물을 찾다」", meta: ["2026.03.19 – 04.19", "언론보도 13건"], status: "past" },
+    ],
+    credit: HULBERT_CREDIT,
+    links: [{ label: "언론보도 보기", href: "/media" }],
   },
   {
-    label: "전시",
-    title: "헐버트 유물전",
-    desc: "헐버트가 남긴 유물과 이야기를 서촌 한옥에서 만납니다.",
-    meta: "서촌 한옥",
-    image: "/renewal/hanok-lantern.webp",
+    slug: "contest",
+    image: {
+      src: "/renewal/ch1/600/aikkum-arirang-keyvisual.webp",
+      w: 800,
+      h: 400,
+      alt: "보름달과 소나무를 그린 꿈꾸는 아리랑 키비주얼",
+    },
+    caption: "꿈꾸는 아리랑 키비주얼 · AI꿈 플랫폼",
+    // 공모전은 한 번 열렸다 — 지난 일은 과거형, 지금도 이어지는 AI꿈 플랫폼만 현재형 (매년·정기로 읽히지 않게)
+    desc: "누구나 AI로 만든 영상으로 참여한 꿈꾸는 아리랑 공모전을 열었고, AI꿈 플랫폼에서 작품과 사람을 모읍니다.",
+    items: [
+      { name: "꿈꾸는 아리랑 AI 영상 공모전", meta: ["출품 462편"] },
+      // 2,384명은 공모전 참가자가 아니라 AI꿈 플랫폼 참여자다 — 두 숫자를 따로 쓴다
+      { name: "AI꿈 플랫폼", meta: ["참여자 2,384명"] },
+    ],
+    links: [
+      { label: "AI꿈 바로가기", href: "https://www.aikkumhub.com", external: true },
+      // 포트폴리오에도 있는 공모전 참가작 (AI 뮤직비디오)
+      { label: "참가작 보기", href: "https://www.youtube.com/watch?v=It4FXs2A6cc", external: true },
+    ],
   },
   {
-    label: "전시 · 언론보도 13건",
-    title: "아리랑, 130년 전 한국의 보물을 찾다",
-    desc: "1896년 헐버트가 처음 서양 악보로 옮긴 아리랑을 전시로 다시 불렀습니다.",
-    meta: "2026.03.19 – 04.19",
-    image: "/renewal/hanok-office.webp",
+    slug: "content",
+    image: {
+      src: "/renewal/ch1/800/still-kkumkkum-family.webp",
+      w: 800,
+      h: 451,
+      alt: "한 상에 둘러앉아 웃으며 식사하는 네 식구 — 꿈꿈송 영상 속 장면",
+    },
+    caption: "AI 영상 「꿈꿈송」 속 장면",
+    desc: "기업과 브랜드의 영상·홈페이지·마케팅을 AI로 만들고, 기업 AI 교육까지 맡습니다.",
+    items: [
+      { name: "AI 영상 제작", meta: ["노래광고영상", "브랜드 필름", "숏폼"] },
+      { name: "AI 홈페이지 제작 · AI 마케팅 · 기업 AI 교육" },
+    ],
+    links: [
+      { label: "서비스 보기", href: "/#services" },
+      { label: "제작 문의", href: "/contact" },
+    ],
   },
   {
-    label: "공모전",
-    title: "꿈꾸는 아리랑 AI 영상 공모전",
-    desc: "전 세계 누구나 AI로 만든 아리랑 뮤직비디오로 참여한 공모전.",
-    meta: "출품 462편",
-    image: "/renewal/ch1/platforms/aikkum-arirang-keyvisual.webp",
+    slug: "jobs",
+    // 함께봄이 만든 영상 속 장면 — 실제 직원·별님 사진으로 소개하지 않는다 (캡션으로 밝힌다)
+    image: {
+      src: JOBS_PHOTO.src,
+      srcSet: `${JOBS_PHOTO.src800} 800w, ${JOBS_PHOTO.src} ${JOBS_PHOTO.w}w`,
+      w: JOBS_PHOTO.w,
+      h: JOBS_PHOTO.h,
+      pos: JOBS_PHOTO.pos,
+      alt: JOBS_PHOTO.alt,
+    },
+    caption: PEOPLE_NOTE,
+    // 고용·소득을 약속하지 않는다: 별님은 프로젝트 단위 프리랜서(위탁 제작)로 함께 일한다
+    desc: "AI 영상 크리에이터 별님과 프로젝트 단위로 함께 일하고, 함께 창업할 기회를 만듭니다.",
+    items: [
+      { name: "별님 매칭설명회", dates: true, meta: ["시간·장소는 신청 후 개별 안내"] },
+      { name: "함께하는 별님 프리랜서", meta: ["23명"] },
+    ],
+    links: [
+      { label: "크리에이터 모집 보기", href: "/join" },
+      { label: "별들에게 물어봐", href: "https://hamkkebom-star.vercel.app", external: true },
+    ],
   },
 ];
 
-const PLATFORMS = [
-  { name: "AI꿈", desc: "AI 영상 공모전·갤러리 플랫폼", href: "https://www.aikkumhub.com" },
-  { name: "별들에게 물어봐", desc: "AI 영상 크리에이터 커뮤니티", href: "https://hamkkebom-star.vercel.app" },
-];
-
+/* 사업 순서대로: 01 문화 → 02 공모전 → 03 AI 콘텐츠 */
 const NUMBERS = [
-  { value: "400+", label: "누적 제작 영상" },
-  { value: "2,384", label: "AI꿈 참여자" },
+  { value: "13", label: "아리랑 전시 언론보도" },
   { value: "462", label: "공모전 출품작" },
-  { value: "13", label: "언론보도" },
+  { value: "2,384", label: "AI꿈 플랫폼 참여자" },
+  { value: "400+", label: "누적 제작 영상" },
 ];
 
-/* 함께봄의 세 가지 뜻 — 이야기(우리의 프로젝트) 바로 뒤에 놓인다 */
+/* 함께봄의 세 가지 뜻 — 이야기(함께봄의 네 가지 사업) 바로 뒤에 놓인다. 사업은 명사, 뜻은 동사 */
 const MEANINGS = [
   { no: "01", title: "함께 보다", desc: "한 자리에 모여 같은 것을 바라봅니다." },
   { no: "02", title: "함께 깨다", desc: "당연하던 상식을 함께 깨부숩니다." },
@@ -95,20 +176,18 @@ const MEANINGS = [
 
 const VISION_PILLARS = ["고민톡톡", "AI 드라마·영화", "AI 저작권 시대의 동반자"];
 
-/** 매칭설명회 일정 — 시간·장소는 신청 후 개별 안내 */
-const BRIEFING_DATES = ["10/23", "10/30", "11/6"];
-
 const JOIN = [
   {
-    who: "AI 영상 크리에이터",
+    // 함께하기 = 사업으로 들어가는 입구 — 어느 사업의 입구인지 앞에 밝힌다 (채용·제휴는 회사 전체)
+    who: "일자리창출사업 · AI 영상 크리에이터",
     title: "별님",
-    desc: "취업은 어렵고 창업은 두려운 AI 영상 크리에이터에게, 안전한 일자리와 창업의 기회를 엽니다.",
+    desc: "취업은 어렵고 창업은 두려운 AI 영상 크리에이터에게, 함께 일하고 함께 창업할 기회를 엽니다.",
     cta: "매칭설명회 신청",
     type: "star",
     href: "/join#apply",
   },
   {
-    who: "함께 성장할 사람",
+    who: "일자리창출사업 · 함께 성장할 사람",
     title: "나투사",
     desc: "함께봄에 참여하며 크리에이터, 창업가로 함께 자랍니다.",
     cta: "나투사 알아보기",
@@ -116,7 +195,7 @@ const JOIN = [
     href: "/join",
   },
   {
-    who: "셀러 · 작가",
+    who: "문화사업 · 셀러 · 작가",
     title: "한옥에서 도전",
     desc: "서촌 한옥에서 판매하고, 전시하고, 첫 무대를 엽니다.",
     cta: "입점·전시 신청",
@@ -133,7 +212,8 @@ const JOIN = [
   },
 ];
 
-export default function HomeSections() {
+/** briefingDates · photoLive: 서버(page.tsx)가 서울 기준 오늘로 계산한 값 — 지난 설명회 날짜는 이미 빠져 있다 */
+export default function HomeSections({ briefingDates, photoLive }: { briefingDates: string[]; photoLive: boolean }) {
   const press = MEDIA_POSTS.slice(0, 6);
 
   return (
@@ -159,7 +239,8 @@ export default function HomeSections() {
           </ol>
           <div className={styles.visionLine}>
             <p className={styles.visionLabel}>함께봄의 비전</p>
-            <p className={styles.visionTitle}>AI 시대의 일자리를 지키는 콘텐츠 제국</p>
+            {/* 일자리를 지켜 준다는 약속으로 읽히지 않게 — 「함께 만든다」는 지향으로 쓴다 (모집 흐름 옆이므로) */}
+            <p className={styles.visionTitle}>AI 시대, 사람의 일을 함께 만드는 콘텐츠 제국</p>
             <ul className={styles.visionPillars}>
               {VISION_PILLARS.map((v) => (
                 <li key={v}>{v}</li>
@@ -169,21 +250,126 @@ export default function HomeSections() {
         </div>
       </section>
 
-      {/* 서비스 */}
+      {/* 사업: 함께봄의 네 가지 사업 — 이야기와 같은 이름·순서. 옛 메뉴 주소(/#projects)도 여기로 온다 */}
+      <section id="business" className={`${styles.section} ${styles.sectionTint} ${styles.business}`} aria-labelledby="business-title">
+        <span id="projects" className={styles.anchorAlias} aria-hidden="true" />
+        <div className={styles.container}>
+          <header className={styles.sectionHead}>
+            <p className={styles.eyebrow}>사업</p>
+            <h2 id="business-title" className={styles.sectionTitle}>
+              {STORY_NAME}
+            </h2>
+            <p className={styles.sectionLead}>
+              전시와 공모전으로 사람을 모으고, AI 콘텐츠로 함께 일하며, 크리에이터와 함께 창업의 기회를 엽니다.
+            </p>
+          </header>
+          <ol className={styles.bizGrid}>
+            {BUSINESS_CARDS.map((c, i) => {
+              const b = BUSINESSES[i];
+              const titleId = `business-${c.slug}-title`;
+              return (
+                <li key={c.slug} id={`business-${c.slug}`} className={styles.bizCard} aria-labelledby={titleId}>
+                  <figure className={styles.bizMedia}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={c.image.src}
+                      srcSet={c.image.srcSet}
+                      sizes={c.image.srcSet ? BIZ_SIZES : undefined}
+                      alt={c.image.alt}
+                      width={c.image.w}
+                      height={c.image.h}
+                      loading="lazy"
+                      decoding="async"
+                      style={c.image.pos ? { objectPosition: c.image.pos } : undefined}
+                    />
+                    <figcaption className={styles.bizCaption}>{c.caption}</figcaption>
+                  </figure>
+                  <div className={styles.bizBody}>
+                    <p className={styles.bizNo} aria-hidden="true">
+                      {b.num}
+                    </p>
+                    <h3 id={titleId} className={styles.bizTitle}>
+                      <span className={styles.srOnly}>{b.num} </span>
+                      {b.title}
+                    </h3>
+                    <p className={styles.bizSub}>{b.sub}</p>
+                    <p className={styles.bizDesc}>{c.desc}</p>
+                    <ul className={styles.bizItems}>
+                      {c.items.map((it) => {
+                        const live = it.status === "photo" && photoLive;
+                        const status =
+                          it.status === "photo" ? (live ? "운영 중" : "2026 전시") : it.status === "past" ? "지난 전시" : null;
+                        return (
+                          <li key={it.name} className={styles.bizItem}>
+                            <span className={styles.bizItemName}>{it.name}</span>
+                            {(status || it.dates || it.meta) && (
+                              <span className={styles.bizItemMeta}>
+                                {status && <span className={live ? styles.bizChipLive : styles.bizChip}>{status}</span>}
+                                {/* 지난 날짜는 서버가 이미 걸러 냈다 — 남은 일정이 없으면 준비 중이라고만 쓴다 */}
+                                {it.dates &&
+                                  (briefingDates.length ? (
+                                    briefingDates.map((d) => (
+                                      <span key={d} className={styles.bizChipLive}>
+                                        {d}
+                                      </span>
+                                    ))
+                                  ) : (
+                                    <span className={styles.bizChip}>{BRIEFING_NONE}</span>
+                                  ))}
+                                {it.meta && (
+                                  <span className={styles.bizMetaText}>
+                                    {it.meta.map((m, k) => (
+                                      <span key={m}>
+                                        {k > 0 && " · "}
+                                        <span className={styles.nowrap}>{m}</span>
+                                      </span>
+                                    ))}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {c.credit && <p className={styles.bizCredit}>{c.credit}</p>}
+                    <p className={styles.bizLinks}>
+                      {c.links.map((l) =>
+                        l.external ? (
+                          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={styles.bizLink}>
+                            {l.label} <span aria-hidden="true">↗</span>
+                            <span className={styles.srOnly}> (새 창)</span>
+                          </a>
+                        ) : (
+                          <Link key={l.href} href={l.href} className={styles.bizLink}>
+                            {l.label} <span aria-hidden="true">→</span>
+                          </Link>
+                        ),
+                      )}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* 서비스: 모두 AI 콘텐츠사업의 서비스 */}
       <section id="services" className={styles.section}>
         <div className={styles.container}>
           <header className={styles.sectionHead}>
-            <p className={styles.eyebrow}>서비스</p>
+            <p className={styles.eyebrow}>AI 콘텐츠사업 · 서비스</p>
             <h2 className={styles.sectionTitle}>
               AI로 만들고,
               <br />
               알리는 것까지 함께합니다
             </h2>
+            <p className={styles.sectionLead}>AI 콘텐츠사업에서 바로 맡길 수 있는 네 가지 서비스입니다.</p>
           </header>
           <div className={styles.serviceGrid}>
             {SERVICES.map((s) => (
-              <Link key={s.no} href={s.href} className={styles.serviceCard}>
-                <span className={styles.serviceNo}>{s.no}</span>
+              <Link key={s.href} href={s.href} className={styles.serviceCard}>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
                 <ul className={styles.tags}>
@@ -232,50 +418,6 @@ export default function HomeSections() {
         </div>
       </section>
 
-      {/* 프로젝트 */}
-      <section id="projects" className={styles.section}>
-        <div className={styles.container}>
-          <header className={styles.sectionHead}>
-            <p className={styles.eyebrow}>프로젝트</p>
-            <h2 className={styles.sectionTitle}>
-              사람이 모여
-              <br />
-              같은 것을 바라봅니다
-            </h2>
-            <p className={styles.sectionLead}>
-              한글을 사랑한 미국인, 호머 헐버트. 함께봄은 그가 남긴 기록을 서촌 한옥에서 사람들과 함께 나눕니다.
-            </p>
-          </header>
-          <div className={styles.projectGrid}>
-            {PROJECTS.map((p) => (
-              <article key={p.title} className={styles.projectCard}>
-                <div className={styles.projectImage}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt="" loading="lazy" />
-                </div>
-                <div className={styles.projectBody}>
-                  <p className={styles.projectLabel}>{p.label}</p>
-                  <h3>{p.title}</h3>
-                  <p>{p.desc}</p>
-                  <p className={styles.projectMeta}>{p.meta}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className={styles.platformRow}>
-            <p className={styles.platformHead}>함께봄이 운영하는 플랫폼</p>
-            {PLATFORMS.map((p) => (
-              <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer" className={styles.platform}>
-                <strong>{p.name}</strong>
-                <span>{p.desc}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 숫자 */}
       <section className={styles.numbers} aria-label="함께봄 숫자">
         <div className={`${styles.container} ${styles.numberGrid}`}>
@@ -313,9 +455,7 @@ export default function HomeSections() {
           <Link href="/join#apply" className={styles.briefingBand}>
             <span className={styles.briefingLabel}>별님 매칭설명회</span>
             <span className={styles.briefingDates}>
-              {BRIEFING_DATES.map((d) => (
-                <span key={d}>{d}</span>
-              ))}
+              {briefingDates.length ? briefingDates.map((d) => <span key={d}>{d}</span>) : <span>{BRIEFING_NONE}</span>}
             </span>
             <span className={styles.briefingNote}>시간·장소는 신청 후 개별 안내</span>
             <span className={styles.briefingCta}>신청하기 →</span>

@@ -9,6 +9,12 @@ export const INTEREST_OPTIONS = [
   "기타",
 ] as const;
 
+/** 신청 화면에 보이는 이름 — 저장값(DB 허용 목록과 같은 INTEREST_OPTIONS)은 그대로 두고 표시만 바꾼다.
+    고용 형태(파트타임)를 약속하는 말로 읽히지 않게 「현장 참여」로 보여 준다 */
+export const INTEREST_LABELS: Partial<Record<(typeof INTEREST_OPTIONS)[number], string>> = {
+  "한옥 파트타임": "한옥 현장 참여",
+};
+
 export const APPLICATION_STATUSES = ["new", "contacted", "confirmed", "attended", "cancelled"] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 

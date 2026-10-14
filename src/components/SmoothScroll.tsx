@@ -45,10 +45,12 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
             lenis.on("scroll", ScrollTrigger.update);
 
             // ★ 핵심: GSAP ticker에 Lenis의 raf loop을 연결 ★
+            // 맨 앞에(prioritize) 둔다: 한 틱 안에서 Lenis 가 먼저 스크롤 위치를 쓰고(window.scrollTo) → ScrollTrigger 가 읽은 뒤 →
+            // GSAP 가 타임라인을 그린다(스타일 쓰기). 순서가 거꾸로면 방금 쓴 스타일 때문에 scrollTo 가 매 프레임 강제 레이아웃을 일으킨다
             const tick = (time: number) => {
                 lenis.raf(time * 1000); // GSAP ticker는 초 단위, Lenis는 밀리초 단위
             };
-            gsap.ticker.add(tick);
+            gsap.ticker.add(tick, false, true);
             gsap.ticker.lagSmoothing(0); // Lag smoothing 비활성화로 더 정확한 동기화
 
             return () => {

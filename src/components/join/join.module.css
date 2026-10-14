@@ -178,6 +178,14 @@
   margin-top: 36px;
 }
 
+.heroNote {
+  max-width: 620px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--r-muted);
+}
+
 .heroCard {
   padding: clamp(24px, 3vw, 32px);
   border-radius: 20px;

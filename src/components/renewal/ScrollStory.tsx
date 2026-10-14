@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { preload } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,10 +9,11 @@ import styles from "./story.module.css";
 import { LQIP } from "./lqip";
 import { CHAPTER_ORDERS, buildStory, type StoryApi } from "./storyTimeline";
 import StoryStatic from "./StoryStatic";
+import { BRIEFING_NONE } from "./schedule";
 import {
   BLANK_GIF,
   BOM_MASK,
-  BRIEFING_DATES,
+  BUSINESSES,
   CRACKS,
   DESKTOP_ONLY_MEDIA,
   GATHER,
@@ -22,11 +23,15 @@ import {
   PETALS,
   SATELLITES,
   SHARDS,
+  SHARDS_M,
   SLATES,
   STAGE_HEADS,
+  STORY_NAME,
   WORDMARK,
   WORK_STILLS,
+  commas,
   heroById,
+  type Business,
   type Hero,
   type Satellite,
   type Slate,
@@ -69,26 +74,36 @@ function Line({ children, className }: { children: ReactNode; className?: string
   );
 }
 
-function ChapterHead({ num, title }: { num: string; title: string }) {
+/** 장 머리: 번호 · 사업 이름(큰 제목) · 대표 프로젝트(부제 한 줄).
+    데스크톱은 제목 아래 한 줄, 세로형은 번호 줄 옆으로 올라가 높이를 더하지 않는다 (낮은 휴대폰에서 사진과 겹치지 않게).
+    heading={false}: 보이는 제목만 (01 · 02 무대 제목 — 화면낭독기용 제목은 장면 목록 바로 앞에 따로 둔다) */
+function ChapterHead({ b, heading = true }: { b: Business; heading?: boolean }) {
+  const Title = heading ? "h2" : "p";
   return (
-    <>
+    <div className={styles.head}>
       <span className={cx(styles.lineMask, styles.numMask)}>
         <span className={cx(styles.lineInner, styles.num)} data-num>
-          {num}
+          {b.num}
         </span>
       </span>
-      <h2 className={styles.chTitle}>
-        <Line>{title}</Line>
-      </h2>
-    </>
+      <Title className={styles.chTitle}>
+        <Line>{b.title}</Line>
+      </Title>
+      <p className={styles.chSub}>
+        <Line>{b.sub}</Line>
+      </p>
+    </div>
   );
 }
+
+/** 화면낭독기용 사업 제목 — 「01 문화사업 — 헐버트 프로젝트 · 서촌 한옥」 */
+const headLabel = (b: Business) => `${b.num} ${b.title} — ${b.sub}`;
 
 /* ── 사진 한 장 (인화 / 화면 재질) ── */
 function ScreenFx({ progress }: { progress: number }) {
   return (
     <span className={styles.screenFx} aria-hidden="true">
-      <span className={styles.play}>▶</span>
+      <span className={styles.play} />
       <span className={styles.progress}>
         <i style={{ width: `${progress}%` }} />
       </span>
@@ -206,7 +221,7 @@ const DIGITS11 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 const stripY = (pos: number) => `translateY(${(-(pos / 11) * 100).toFixed(4)}%)`;
 
 function Reel({ value, from = 0, plain = false, label = true }: { value: number; from?: number; plain?: boolean; label?: boolean }) {
-  const shown = plain ? String(value) : value.toLocaleString("ko-KR");
+  const shown = plain ? String(value) : commas(value);
   const digits = String(value);
   const fromDigits = String(from).padStart(digits.length, "0").slice(-digits.length);
   // 표시 글자마다 몇 번째 자리인지 (쉼표는 -1)
@@ -216,13 +231,7 @@ function Reel({ value, from = 0, plain = false, label = true }: { value: number;
       <span className={styles.settle} data-fx="settle" data-settle={`n${value}`}>
         <span className={styles.reel} data-reel={`n${value}`} data-to={digits} data-from={fromDigits} aria-hidden="true">
           {chars.map(({ c, k }, i) => {
-            if (k < 0) {
-              return (
-                <span key={i} className={styles.reelSep}>
-                  {c}
-                </span>
-              );
-            }
+            if (k < 0) return <span key={i}>{c}</span>;
             return (
               <span key={i} className={styles.reelCol}>
                 <span className={styles.reelStrip} style={{ transform: stripY(Number(digits[k])) }} data-strip>
@@ -243,7 +252,8 @@ function Reel({ value, from = 0, plain = false, label = true }: { value: number;
 function Odometer() {
   return (
     <span className={styles.odo} data-odo>
-      <span className={styles.srOnly}>1896년, 헐버트가 아리랑을 처음 서양 악보로 옮겼습니다. 2026년, 서촌 한옥에서 헐버트 사진전이 열립니다.</span>
+      {/* 날짜에 따라 시제가 바뀌지 않게 — 「열립니다」 대신 이름으로 맺는다 (11.30 이 지나도 맞는 말) */}
+      <span className={styles.srOnly}>1896년, 헐버트가 아리랑을 처음 서양 악보로 옮겼습니다. 2026년, 서촌 한옥의 헐버트 사진전.</span>
       <span className={styles.odoDigits} aria-hidden="true">
         <Reel value={2026} from={1896} plain label={false} />
       </span>
@@ -256,8 +266,21 @@ function Odometer() {
 }
 
 /** 본문 속 {숫자} 를 숫자 릴로 */
-function withReels(text: string) {
+function reels(text: string) {
   return text.split(/\{(\d+)\}/).map((part, i) => (i % 2 ? <Reel key={i} value={Number(part)} /> : part));
+}
+
+/** 본문 속 [ … ] 는 한 줄로 묶는다(숫자와 그 이름이 갈라지지 않게) — 그 안의 {숫자} 도 릴로 */
+function withReels(text: string) {
+  return text.split(/\[([^\]]+)\]/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className={styles.keep}>
+        {reels(part)}
+      </span>
+    ) : (
+      <Fragment key={i}>{reels(part)}</Fragment>
+    ),
+  );
 }
 
 function SlateBody({ s: { body, bodyM } }: { s: Slate }) {
@@ -272,19 +295,15 @@ function SlateBody({ s: { body, bodyM } }: { s: Slate }) {
 
 const PETAL_PLANES = ["near", "mid", "far"] as const;
 
-const RAIL = [
-  { id: "ch1", n: "01", label: "헐버트" },
-  { id: "ch2", n: "02", label: "아리랑" },
-  { id: "ch3", n: "03", label: "AI 영상" },
-  { id: "ch4", n: "04", label: "별님" },
-];
+const RAIL = BUSINESSES.map((b) => ({ id: `ch${b.id}`, n: b.num, label: b.short }));
 
 /** 대기열 순서: 장면 사진(10·20…)과 위성 → 모여드는 인화(100+) → 03 고객 영상 장면(150+) → 04 사람들(200+) */
 const GATHER_ORDER = 100;
 const WORKS_ORDER = 150;
 const PEOPLE_ORDER = 200;
 
-export default function ScrollStory() {
+/** briefingDates: 서버가 서울 기준 오늘로 거른 다가오는 매칭설명회 날짜 · photoLive: 사진전 운영 여부 (page.tsx) — 렌더 중에 Date 를 읽지 않는다 */
+export default function ScrollStory({ briefingDates, photoLive }: { briefingDates: string[]; photoLive: boolean }) {
   const root = useRef<HTMLElement>(null);
   /* 고정용 자리(pinSpacer)를 처음부터 SSR 로 둔다 — ScrollTrigger 가 섹션을 다른 부모로 옮기지 않아
      리프레시(load · fonts.ready)마다 이야기 안의 CSS 애니메이션이 처음부터 다시 시작되지 않는다 */
@@ -379,23 +398,22 @@ export default function ScrollStory() {
       },
     );
 
-    // 글꼴이 바뀌면 왼쪽 단의 높이가 달라진다 — 다 받은 뒤 다시 잰다.
-    // 다만 첫 화면(워드마크가 떠오르는 동안)에는 다시 재지 않는다: 첫 스크롤이나 2.4초 뒤, 둘 중 먼저 오는 때까지 미룬다
-    let ready = false;
-    let fontsDone = false;
-    const refresh = () => alive && ScrollTrigger.refresh();
-    const release = () => {
-      if (ready) return;
-      ready = true;
-      window.removeEventListener("scroll", release);
-      if (fontsDone) refresh();
+    // 글꼴을 다 받으면 글이 든 상자(날짜 줄·버튼)의 크기가 달라질 수 있다 — 잰 값이 실제로 달라졌을 때만, 그 값에 기대는 것만 다시 잰다
+    // (무대 크기가 달라졌을 때만 전체 리프레시).
+    // 첫 화면 연출(2.4초) 동안에는 미루고, 그 뒤에도 브라우저가 한가할 때만 한다. 첫 스크롤에 맞춰 리프레시하지 않는다
+    // (스크롤을 시작하는 순간 레이아웃 전체를 다시 재는 멈춤이 없게)
+    let releaseTimer = 0;
+    let fontsIdle = 0;
+    const settleFonts = () => {
+      fontsIdle = 0;
+      if (alive) api.current?.settleFonts();
     };
-    const releaseTimer = window.setTimeout(release, 2400);
-    window.addEventListener("scroll", release, { passive: true });
     document.fonts?.ready
       .then(() => {
-        fontsDone = true;
-        if (ready) refresh();
+        if (!alive) return;
+        releaseTimer = window.setTimeout(() => {
+          fontsIdle = idle(settleFonts);
+        }, Math.max(0, 2400 - performance.now()));
       })
       .catch(() => {});
 
@@ -412,10 +430,62 @@ export default function ScrollStory() {
 
     if (document.readyState !== "complete") window.addEventListener("load", queue, { once: true });
 
+    // 다른 페이지에서 /#business 처럼 해시를 달고 들어오면, 브라우저·라우터는 이야기의 핀 공간이 생기기 전에 그 자리로 스크롤해 엉뚱한 곳에 선다.
+    // 이야기 높이가 정해진 뒤(첫 프레임 · ScrollTrigger refresh 마다) 해시 대상으로 다시 맞춘다 — 사용자가 직접 움직이거나 6초가 지나면 멈춘다.
+    // 해시는 커밋 뒤(setTimeout 0)에 읽는다: 클라이언트 이동에서는 주소가 이 효과보다 늦게 바뀐다
+    let landing = false;
+    const stopLanding = () => {
+      landing = false;
+    };
+    const land = () => {
+      if (!alive || !landing) return;
+      // 깨진 해시(/#%E0%A4 등)는 URIError — 맞추기를 그만두고 조용히 둔다
+      let id = "";
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        landing = false;
+        return;
+      }
+      const target = id ? document.getElementById(id) : null;
+      if (!target || el.contains(target)) {
+        landing = false;
+        return;
+      }
+      api.current?.hold(400);
+      const lenis = getLenis();
+      if (lenis) {
+        // Lenis 는 문서 높이(스크롤 한계)를 늦게 다시 잰다 — 이전 페이지 높이로 잘리지 않게 먼저 잰다
+        lenis.resize();
+        lenis.scrollTo(target, { offset: -68, immediate: true, force: true, userData: { nav: true } });
+      } else window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 68);
+    };
+    const landStart = window.setTimeout(() => {
+      landing = window.location.hash.length > 1;
+      land();
+    }, 0);
+    const landEnd = window.setTimeout(stopLanding, 6000);
+    window.addEventListener("wheel", stopLanding, { passive: true });
+    window.addEventListener("touchstart", stopLanding, { passive: true });
+    window.addEventListener("keydown", stopLanding);
+    // 스크롤바 끌기 · 가운데 버튼 스크롤 · 클릭도 「사용자가 직접 움직임」이다
+    window.addEventListener("pointerdown", stopLanding, { passive: true });
+    ScrollTrigger.addEventListener("refresh", land);
+
     return () => {
       alive = false;
+      window.clearTimeout(landStart);
+      window.clearTimeout(landEnd);
+      window.removeEventListener("wheel", stopLanding);
+      window.removeEventListener("touchstart", stopLanding);
+      window.removeEventListener("keydown", stopLanding);
+      window.removeEventListener("pointerdown", stopLanding);
+      ScrollTrigger.removeEventListener("refresh", land);
       window.clearTimeout(releaseTimer);
-      window.removeEventListener("scroll", release);
+      if (fontsIdle) {
+        if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(fontsIdle);
+        window.clearTimeout(fontsIdle);
+      }
       el.removeEventListener("load", onLoad, true);
       window.removeEventListener("load", queue);
       mm.revert();
@@ -438,7 +508,7 @@ export default function ScrollStory() {
 
   return (
     <div ref={spacerRef} className={styles.pinSpacer}>
-    <section ref={root} className={styles.story} aria-label="우리의 프로젝트">
+    <section ref={root} className={styles.story} aria-label={STORY_NAME}>
       {/* 홈의 제목 — 움직임·정적 문서·스크립트 없음 어느 경우에도 하나만 있다 */}
       <h1 className={styles.srOnly}>함께봄 — 사람이 모이면, 봄이 됩니다</h1>
       <noscript dangerouslySetInnerHTML={{ __html: `<style>${noscriptCss}</style>` }} />
@@ -462,17 +532,46 @@ export default function ScrollStory() {
           <div className={styles.videoShade} />
         </div>
 
-        {/* ── 03 AI 영상 제작: 벽과 파편 ── */}
+        {/* ── 03 AI 콘텐츠사업: 벽과 파편 ── */}
         <div className={styles.wall} data-wall aria-hidden="true">
-          {SHARDS.map((s) => (
-            <div
-              key={s.i}
-              className={styles.shard}
-              style={{ left: `${s.box.left}%`, top: `${s.box.top}%`, width: `${s.box.width}%`, height: `${s.box.height}%`, clipPath: s.clip }}
-              data-shard
-            />
-          ))}
-          <svg className={styles.cracks} viewBox="0 0 100 100" preserveAspectRatio="none">
+          {/* 파편 바탕(먹색 그라디언트 셋) — 파편마다 같은 정의를 가리킨다 */}
+          <svg className={styles.shardDefs} aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="hb-shard-0" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#2a251e" />
+                <stop offset="1" stopColor="#17140f" />
+              </linearGradient>
+              <linearGradient id="hb-shard-1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#2d2720" />
+                <stop offset="1" stopColor="#1a1712" />
+              </linearGradient>
+              <linearGradient id="hb-shard-2" x1="0.33" y1="0" x2="0.67" y2="1">
+                <stop offset="0" stopColor="#312a22" />
+                <stop offset="1" stopColor="#1c1813" />
+              </linearGradient>
+            </defs>
+          </svg>
+          {/* 파편은 SVG 다각형 — 부서지는 동안 합성 레이어로 올려도 clip-path 마스크 층이 따로 생기지 않는다.
+              가로형은 삼각형 48조각, 세로형(휴대폰)은 같은 격자의 사각형 24조각 (CSS 가 한쪽만 보인다 — 타임라인은 보이는 쪽만 움직인다) */}
+          {([
+            ["d", SHARDS, styles.shardD],
+            ["m", SHARDS_M, styles.shardM],
+          ] as const).map(([set, list, cls]) =>
+            list.map((s) => (
+              <div
+                key={`${set}${s.i}`}
+                className={cx(styles.shard, cls)}
+                style={{ left: `${s.box.left}%`, top: `${s.box.top}%`, width: `${s.box.width}%`, height: `${s.box.height}%`, transformOrigin: s.origin }}
+                data-shard={set}
+                data-i={s.i}
+              >
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                  <polygon points={s.pts} fill={`url(#hb-shard-${s.tone})`} />
+                </svg>
+              </div>
+            )),
+          )}
+          <svg className={styles.cracks} viewBox="0 0 100 100" preserveAspectRatio="none" data-cracks>
             {CRACKS.map((d, i) => (
               <path key={i} d={d} data-crack />
             ))}
@@ -492,7 +591,7 @@ export default function ScrollStory() {
         </div>
         <p className={styles.srOnly}>비싸고, 느리고, 어려운 늘 하던 방식을 깨뜨립니다.</p>
 
-        {/* ── 04 별님: 꽃잎 — 깊이 판 셋(가까움 22px · 중간 16px · 멂 10px). 판은 손맛(바람)만 움직이고,
+        {/* ── 04 일자리창출사업: 꽃잎 — 깊이 판 셋(가까움 22px · 중간 16px · 멂 10px). 판은 손맛(바람)만 움직이고,
             꽃잎 하나하나의 궤적은 타임라인, 펄럭임은 CSS 가 맡는다 ── */}
         {PETAL_PLANES.map((plane, tier) => (
           <div key={plane} className={styles.petalPlane} data-fx={`petals-${plane}`} aria-hidden="true">
@@ -545,7 +644,7 @@ export default function ScrollStory() {
             </div>
           </div>
 
-          {/* ── 01 헐버트 프로젝트 · 02 꿈꾸는 아리랑: 하나의 뷰파인더가 사람들을 차례로 담는다 ── */}
+          {/* ── 01 문화사업 · 02 공모전사업: 하나의 뷰파인더가 사람들을 차례로 담는다 ── */}
           <div className={styles.ch1} data-ch1>
             <div className={cx(styles.layer, styles.layerHero)} data-px="hero">
               <div className={styles.gather} data-gather aria-hidden="true">
@@ -591,11 +690,14 @@ export default function ScrollStory() {
                 <HeroShot key={h.id} h={h} index={i} />
               ))}
               <div className={cx(styles.plate, styles.doors)} style={{ "--a": h1.a, "--cap": `${h1.cap}px` } as Vars} data-doors aria-hidden="true">
-                <span className={cx(styles.door, styles.doorL)} data-door="l" />
-                <span className={cx(styles.door, styles.doorR)} data-door="r" />
-                {/* 두 문짝 사이의 틈빛 — 문이 열리기 직전 가늘어졌다가 쏟아진다 */}
-                <span className={styles.seamGlow} data-seam-glow />
-                <span className={styles.seam} data-seam />
+                {/* 문이 놓일 때의 크기 변화는 안쪽 감싸개(타임라인)가, 무게 스프링(손맛)은 바깥 판이 맡는다 — 같은 속성을 둘이 쓰지 않는다 */}
+                <div className={styles.doorFx} data-door-fx>
+                  <span className={cx(styles.door, styles.doorL)} data-door="l" />
+                  <span className={cx(styles.door, styles.doorR)} data-door="r" />
+                  {/* 두 문짝 사이의 틈빛 — 문이 열리기 직전 가늘어졌다가 쏟아진다 */}
+                  <span className={styles.seamGlow} data-seam-glow />
+                  <span className={styles.seam} data-seam />
+                </div>
               </div>
             </div>
 
@@ -619,42 +721,52 @@ export default function ScrollStory() {
 
             <div className={cx(styles.layer, styles.layerText)} data-px="text">
               <div className={styles.col}>
-                {/* 프로젝트 제목: 01 → 02 가 같은 자리에서 바뀐다 */}
-                <div className={styles.colHeads}>
+                {/* 사업 제목: 01 → 02 가 같은 자리에서 바뀐다. 보이는 제목일 뿐 — 화면낭독기는 아래 장면 목록 앞의 제목(h2)을 읽는다
+                    (두 제목이 장면들보다 먼저 나란히 있으면 01 의 장면들이 02 제목 아래에 들린다) */}
+                <div className={styles.colHeads} aria-hidden="true">
                   {STAGE_HEADS.map((h) => (
                     <div key={h.id} className={styles.colHead} data-col-head={h.id}>
-                      <ChapterHead num={h.num} title={h.title} />
+                      <ChapterHead b={h} heading={false} />
                     </div>
                   ))}
                 </div>
 
                 {/* 안내 문장 · 슬레이트 · 맺음말은 제목 바로 아래 같은 자리에 차례로 놓인다 (한 번에 하나만) */}
                 <div className={styles.colStack}>
+                  <h2 className={styles.srOnly}>{headLabel(STAGE_HEADS[0])}</h2>
                   <p className={styles.lead} data-lead>
                     <Line>한글을 사랑한 미국인, 헐버트.</Line>
                     <Line>그가 남긴 기록 앞에 다시 사람이 모입니다.</Line>
                   </p>
 
-                  <ol className={styles.slates} aria-label="프로젝트 장면들">
-                    {SLATES.map((s) => (
-                      <li key={s.id} className={styles.slate} data-slate={s.id}>
-                        {s.odometer && (
-                          <Line className={styles.odoRow}>
-                            <Odometer />
-                          </Line>
-                        )}
-                        <Line className={styles.slateKicker}>{s.kicker}</Line>
-                        <h3 className={styles.slateTitle}>
-                          <Line>{s.title}</Line>
-                        </h3>
-                        <Line className={styles.slateBody}>
-                          <SlateBody s={s} />
-                        </Line>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className={cx(styles.slate, styles.statement)} data-slate="stmt">
-                    <Line className={styles.slateKicker}>우리의 프로젝트</Line>
+                  {/* 사업마다 장면 목록을 따로 — 01 의 장면(헐버트 사진전 · 아리랑 전시)은 01 제목 아래, 02 의 장면은 02 제목 아래에 들린다 */}
+                  {STAGE_HEADS.map((b, bi) => (
+                    <Fragment key={b.id}>
+                      {bi > 0 && <h2 className={styles.srOnly}>{headLabel(b)}</h2>}
+                      <ol className={styles.slates} aria-label={`${b.title} 장면들`}>
+                        {SLATES.filter((s) => s.biz === b.id).map((s) => (
+                          <li key={s.id} className={styles.slate} data-slate={s.id}>
+                            {s.odometer && (
+                              <Line className={styles.odoRow}>
+                                <Odometer />
+                              </Line>
+                            )}
+                            <Line className={styles.slateKicker}>{s.kicker}</Line>
+                            <h3 className={styles.slateTitle}>
+                              <Line>{s.title}</Line>
+                            </h3>
+                            <Line className={styles.slateBody}>
+                              <SlateBody s={s} />
+                              {/* 함께한 단체는 본문과 한 줄 묶음으로 오른다 — 줄이 늘어도 읽는 시간(spec §5.3)이 줄지 않게 */}
+                              {s.credit && <span className={styles.slateCredit}>{s.credit}</span>}
+                            </Line>
+                          </li>
+                        ))}
+                      </ol>
+                    </Fragment>
+                  ))}
+                  <div className={styles.slate} data-slate="stmt">
+                    <Line className={styles.slateKicker}>사람이 모이는 곳</Line>
                     <p className={styles.statementTitle}>
                       <Line>한 장면 앞에,</Line>
                       <Line>사람이 모입니다.</Line>
@@ -711,7 +823,7 @@ export default function ScrollStory() {
           </p>
           <div className={styles.introFoot} data-intro-foot>
             <span className={styles.introSub} data-intro-anim>
-              함께봄이 만들어 온 프로젝트
+              {STORY_NAME}
             </span>
             <span className={styles.scrollHint} data-hint aria-hidden="true">
               <span className={styles.hintIn} data-intro-anim>
@@ -721,6 +833,64 @@ export default function ScrollStory() {
                 스크롤
               </span>
             </span>
+          </div>
+
+          {/* 03 제목 → 03 고객 영상 → 04 제목 → 04 사람들: 화면낭독기가 읽는 순서도 장 순서대로 (쌓는 순서는 CSS z-index) */}
+          <div className={styles.chapters}>
+            <div className={cx(styles.chapter, styles.onDark)} data-chapter="1">
+              <ChapterHead b={BUSINESSES[2]} />
+              <p className={styles.chDesc} data-desc>
+                노래광고영상부터 기업 홍보 영상까지, AI로 더 빠르고 가볍게 만듭니다.
+                <span className={styles.chFact}>
+                  누적 제작 영상 <Reel value={400} />편 이상
+                </span>
+                {/* 뒤 배경 영상 속 사람들은 AI로 만든 장면이다 — 함께봄 직원으로 읽히지 않게 밝혀 둔다 (NEW-6) */}
+                <span className={styles.chAiNote}>배경 · AI로 만든 영상 장면</span>
+              </p>
+            </div>
+          </div>
+
+          {/* 03 AI 콘텐츠사업: 함께 만든 고객 영상의 장면 — 벽이 깨진 영상 위에 */}
+          <ul className={styles.works} data-works aria-label="함께 만든 영상">
+            {WORK_STILLS.map((w, i) => (
+              <li key={w.src} className={styles.work} data-work>
+                <span className={styles.workMask} data-mask>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    {...deferred(w.src, undefined, WORKS_ORDER + i)}
+                    alt={w.alt}
+                    width={600}
+                    height={338}
+                    fetchPriority="low"
+                    decoding="async"
+                    data-img
+                  />
+                </span>
+                <span className={styles.workLabel}>{w.label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className={styles.chapters}>
+            <div className={styles.chapter} data-chapter="2">
+              <ChapterHead b={BUSINESSES[3]} />
+              <p className={styles.chDesc} data-desc>
+                취업은 어렵고 창업은 두려운 AI 영상 크리에이터에게, 함께 일하고 함께 창업할 기회를 엽니다.
+              </p>
+              {/* 지난 날짜는 서버가 이미 걸러 냈다 — 남은 일정이 없으면 준비 중이라고만 쓴다 */}
+              <p className={styles.chDates} data-dates>
+                <span className={styles.chDatesLabel}>매칭설명회</span>
+                {briefingDates.length ? (
+                  briefingDates.map((d) => (
+                    <span key={d} className={styles.chDate}>
+                      {d}
+                    </span>
+                  ))
+                ) : (
+                  <span className={styles.chDateNone}>{BRIEFING_NONE}</span>
+                )}
+              </p>
+            </div>
           </div>
 
           {/* ── 04~마무리: 함께봄이 만든 영상 「프리랜서 모집송」 속 장면 (실제 직원·별님으로 소개하지 않는다 — 이름·팀 라벨 없음) ── */}
@@ -748,59 +918,19 @@ export default function ScrollStory() {
             </p>
           </div>
 
-          {/* 03 · 04 제목 */}
-          <div className={styles.chapters}>
-            <div className={cx(styles.chapter, styles.onDark)} data-chapter="1">
-              <ChapterHead num="03" title="AI 영상 제작" />
-              <p className={styles.chDesc} data-desc>
-                노래광고영상부터 기업 홍보 영상까지, AI로 더 빠르고 가볍게 만듭니다.
-                <span className={styles.chFact}>
-                  누적 제작 영상 <Reel value={400} />편 이상
-                </span>
-              </p>
-            </div>
-            <div className={styles.chapter} data-chapter="2">
-              <ChapterHead num="04" title="별님 · 매칭설명회" />
-              <p className={styles.chDesc} data-desc>
-                취업은 어렵고 창업은 두려운 AI 영상 크리에이터에게, 안전한 일자리와 창업의 기회를 엽니다.
-              </p>
-              <p className={styles.chDates} data-dates>
-                <span className={styles.chDatesLabel}>매칭설명회</span>
-                {BRIEFING_DATES.map((d) => (
-                  <span key={d} className={styles.chDate}>
-                    {d}
-                  </span>
-                ))}
-              </p>
-            </div>
-          </div>
-
-          {/* 03: 함께 만든 고객 영상의 장면 — 벽이 깨진 영상 위에 */}
-          <ul className={styles.works} data-works aria-label="함께 만든 영상">
-            {WORK_STILLS.map((w, i) => (
-              <li key={w.src} className={styles.work} data-work>
-                <span className={styles.workMask} data-mask>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    {...deferred(w.src, undefined, WORKS_ORDER + i)}
-                    alt={w.alt}
-                    width={600}
-                    height={338}
-                    fetchPriority="low"
-                    decoding="async"
-                    data-img
-                  />
-                </span>
-                <span className={styles.workLabel}>{w.label}</span>
-              </li>
-            ))}
-          </ul>
-
           {/* 마무리 */}
           <div className={styles.final} data-final>
+            {/* 네 가지 사업의 짧은 이름 — 레일과 같은 말 */}
             <p className={styles.finalEyebrow}>
-              <span data-eb>헐버트 프로젝트 ·</span> <span data-eb>꿈꾸는 아리랑 ·</span> <span data-eb>AI 영상 제작 ·</span>{" "}
-              <span data-eb>별님</span>
+              {BUSINESSES.map((b, i) => (
+                <Fragment key={b.id}>
+                  {i > 0 && " "}
+                  <span data-eb>
+                    {b.short}
+                    {i < BUSINESSES.length - 1 && " ·"}
+                  </span>
+                </Fragment>
+              ))}
             </p>
             <p className={styles.finalTitle} data-final-title>
               <Line>사람이 모이면,</Line>
@@ -828,11 +958,11 @@ export default function ScrollStory() {
             </div>
           </div>
         </div>
-        <span className={styles.grain} aria-hidden="true" />
+        <span className={styles.grain} data-grain aria-hidden="true" />
       </div>
 
       {/* 움직임 줄이기 · 스크립트 없음: 같은 이야기를 차분한 문서로 */}
-      <StoryStatic />
+      <StoryStatic briefingDates={briefingDates} photoLive={photoLive} />
     </section>
     </div>
   );

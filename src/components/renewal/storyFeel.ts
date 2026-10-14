@@ -159,26 +159,35 @@ export function createStoryFeel(o: Opts): StoryFeel {
 
   let writes = 0;
 
-  /* 사진 층의 무게 — 앞으로 빨리 내리면 사진 세계가 아래로 살짝 끌리고, 멈추면 한 번 넘쳤다 제자리 (spec §2.5) */
+  /* 사진 층의 무게 — 앞으로 빨리 내리면 사진 세계가 아래로 살짝 끌리고, 멈추면 한 번 넘쳤다 제자리 (spec §2.5).
+     움직이는 것은 사진(액자 [data-frame])과 문짝 감싸개뿐이다 — 캡션(figcaption)은 액자의 형제라 속도에 흔들리지 않는다 (I2 · §5.1).
+     모여드는 인화(필름 번호가 붙은 카드)는 이 스프링을 받지 않는다. 거리는 예전 층 기준(층 높이의 0.85% · 1.6%)과 같은 px 로 쓴다 */
   const mass = spring(10.95, 0.62);
-  const massCh = hero && sat
-    ? {
-        hy: chan(gsap.quickSetter(hero, "yPercent") as (v: number) => void, 0.002, 0),
-        sy: chan(gsap.quickSetter(sat, "yPercent") as (v: number) => void, 0.002, 0),
-        hs: chan(scaleSetter(hero), 1e-4, 1),
-        ss: chan(scaleSetter(sat), 1e-4, 1),
-      }
-    : null;
+  type FrameCh = { y: Chan; s: Chan | null; k: number; ks: number };
+  const frameChans = (scope: HTMLElement | null, k: number, ks: number, sel: string, withScale = true): FrameCh[] =>
+    scope
+      ? Array.from(scope.querySelectorAll<HTMLElement>(sel)).map((n) => ({
+          y: chan(gsap.quickSetter(n, "y", "px") as (v: number) => void, 0.02, 0),
+          s: withScale ? chan(scaleSetter(n), 1e-4, 1) : null,
+          k,
+          ks,
+        }))
+      : [];
+  const massFrames: FrameCh[] = [
+    ...frameChans(hero, 0.85, 0.006, "[data-plate] [data-frame]"),
+    // 문짝(사진 위를 덮는 판)도 사진과 함께 — 문 가장자리 밖으로 사진이 비어져 나오지 않게
+    ...frameChans(hero, 0.85, 0.006, "[data-doors]"),
+    ...frameChans(sat, 1.6, 0.012, "[data-sat] [data-frame]"),
+  ];
   const CAP = 1.08; // 정규화 상한 (≈8% 넘침까지)
   const clampN = (x: number) => Math.max(-CAP, Math.min(CAP, x));
   const writeMass = (x: number) => {
-    if (!massCh) return;
     const n = clampN(x);
     const sc = tier === "full" ? depthScale : 0;
-    writes += put(massCh.hy, n * 0.85 * amp);
-    writes += put(massCh.sy, n * 1.6 * amp);
-    writes += put(massCh.hs, 1 + Math.abs(n) * 0.006 * sc);
-    writes += put(massCh.ss, 1 + Math.abs(n) * 0.012 * sc);
+    for (const f of massFrames) {
+      writes += put(f.y, (n * f.k * amp * vhPx) / 100);
+      if (f.s) writes += put(f.s, 1 + Math.abs(n) * f.ks * sc);
+    }
   };
 
   /* 뷰파인더: 빨리 움직이면 모서리가 살짝 풀렸다가, 멈추면 착 조여진다 (자동 초점처럼 — 조준선 아님) */
@@ -612,7 +621,7 @@ export function createStoryFeel(o: Opts): StoryFeel {
       vshakeTw?.kill();
       // 감싸개는 "" · 자유 채널은 GSAP 캐시에서 지운다 (spec §7.4)
       [wm, videoFx, ...planes].forEach((n) => n && (n.style.transform = ""));
-      if (hero && sat) gsap.set([hero, sat], { clearProps: "yPercent,scaleX,scaleY" });
+      if (massFrames.length) gsap.set(Array.from(el.querySelectorAll("[data-plate] [data-frame],[data-doors],[data-sat] [data-frame]")), { clearProps: "y,scaleX,scaleY" });
       if (corners.length) gsap.set(corners, { clearProps: "xPercent,yPercent" });
       if (vf) gsap.set(vf, { clearProps: "scale" });
       if (wall) {
@@ -634,7 +643,7 @@ export function createStoryFeel(o: Opts): StoryFeel {
 /** 소유권 (spec §2.6): 타임라인은 손맛 감싸개([data-fx])와 손맛 채널을 건드리지 않는다 */
 export function assertOwnership(tl: gsap.core.Timeline) {
   const FREE: Array<[string, string[]]> = [
-    ['[data-px="hero"],[data-px="sat"]', ["yPercent", "scale", "scaleX", "scaleY"]],
+    ["[data-plate] [data-frame],[data-sat] [data-frame],[data-doors]", ["y", "scale", "scaleX", "scaleY"]],
     ["[data-corner]", ["xPercent", "yPercent"]],
     ["[data-vf]", ["scale"]],
     ["[data-wall]", ["x", "y"]],

@@ -31,7 +31,7 @@ export const BOM_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WORDMARK.w} ${WORDMARK.h}'><path fill-rule='evenodd' d='${WORDMARK.bom}'/></svg>`,
 )}")`;
 
-/* ───────────────────────── 01 헐버트 프로젝트 · 02 꿈꾸는 아리랑 (뷰파인더 무대) ───────────────────────── */
+/* ───────────────────────── 01 문화사업 · 02 공모전사업 (뷰파인더 무대) ───────────────────────── */
 
 export type Material = "print" | "screen";
 export type RevealDir = "left" | "right" | "bottom" | "top" | "gate";
@@ -59,11 +59,12 @@ export type Hero = {
   objectPosition?: string;
 };
 
-/* 무대의 장면 순서 — 프로젝트마다 사람이 주인공이다.
-   01 헐버트 프로젝트: 1 조선 기록 사진 속 아이들(문이 열리면 보이는 사람들) → 2 장기판을 둘러싼 사람들
-      → (매치컷) 3 서촌 한옥의 전시 액자 → 3' 헐버트 (액자는 옆으로 물러나고 사람이 주인공이 된다)
-   02 꿈꾸는 아리랑: 4 아리랑 전시 포스터 → 5 꿈꾸는 아리랑 AI 영상 공모전(모여 환호하는 사람들)
-   → 모여드는 인화(우리의 프로젝트) → 03 AI 영상 제작(벽) → 04 별님 · 매칭설명회(봄).
+/* 무대의 장면 순서 — 사업마다 사람이 주인공이다.
+   01 문화사업(헐버트 프로젝트 · 서촌 한옥): 1 조선 기록 사진 속 아이들(문이 열리면 보이는 사람들) → 2 장기판을 둘러싼 사람들
+      → (매치컷) 3 서촌 한옥의 전시 액자 → 3' 헐버트 (액자는 옆으로 물러나고 사람이 주인공이 된다) → 4 아리랑 전시 포스터
+   02 공모전사업(꿈꾸는 아리랑 AI 영상 공모전 · AI꿈 플랫폼): K AI꿈 플랫폼의 꿈꾸는 아리랑 키비주얼
+      → 5 꿈꾸는 아리랑 AI 영상 공모전(모여 환호하는 사람들)
+   → 모여드는 인화(사람이 모이는 곳) → 03 AI 콘텐츠사업(벽) → 04 일자리창출사업(봄).
    사진을 바꿀 때는 이 배열(과 SATELLITES)의 src 만 바꾸면 된다. */
 export const HEROES: Hero[] = [
   {
@@ -133,7 +134,7 @@ export const HEROES: Hero[] = [
     objectPosition: "50% 0%",
   },
   {
-    // 02 꿈꾸는 아리랑 — 아리랑 전시 포스터 (아래 6.7% 장소 표기·QR 만 잘라 낸다)
+    // 01 문화사업의 마지막 장면 — 아리랑 전시 포스터 (아래 6.7% 장소 표기·QR 만 잘라 낸다)
     id: "h4",
     src: "/renewal/ch1/archive/arirang-exhibition-poster.webp",
     src800: "/renewal/ch1/600/arirang-exhibition-poster.webp",
@@ -150,6 +151,23 @@ export const HEROES: Hero[] = [
     capSide: "right",
     capHideM: true,
     objectPosition: "50% 0%",
+  },
+  {
+    // 02 공모전사업의 첫 장면 — AI꿈 플랫폼의 꿈꾸는 아리랑 키비주얼 (헐버트의 아리랑을, 이번엔 AI로)
+    id: "hk",
+    src: "/renewal/ch1/platforms/aikkum-arirang-keyvisual.webp",
+    src800: "/renewal/ch1/600/aikkum-arirang-keyvisual.webp",
+    w800: 800,
+    w: 1200,
+    h: 600,
+    a: 2,
+    cap: 800,
+    material: "print",
+    reveal: "right",
+    z: 5,
+    alt: "보름달과 소나무를 그린 꿈꾸는 아리랑 키비주얼",
+    caption: "꿈꾸는 아리랑 키비주얼 · AI꿈 플랫폼",
+    capSide: "right",
   },
   {
     id: "h5",
@@ -219,26 +237,6 @@ export const SATELLITES: Satellite[] = [
     caption: "서촌 한옥 전시 액자",
   },
   {
-    // 장면 4: 포스터 오른쪽 아래 — AI꿈 플랫폼의 꿈꾸는 아리랑 키비주얼 (데스크톱만)
-    id: "s4a",
-    hero: "h4",
-    src: "/renewal/ch1/platforms/aikkum-arirang-keyvisual.webp",
-    src600: "/renewal/ch1/600/aikkum-arirang-keyvisual.webp",
-    w600: 800,
-    w: 1200,
-    h: 600,
-    a: 2,
-    // 포스터의 태그라인·라벨을 덮지 않도록 오른쪽 끝에만 걸친다
-    sx: 1.34,
-    sy: 0.6,
-    sw: 0.62,
-    r: -1,
-    material: "print",
-    reveal: "right",
-    alt: "보름달과 소나무를 그린 꿈꾸는 아리랑 키비주얼",
-    caption: "AI꿈 플랫폼 · 꿈꾸는 아리랑",
-  },
-  {
     id: "s5a",
     hero: "h5",
     src: "/renewal/ch1/platforms/arirang-award-kkumgyeol.webp",
@@ -280,28 +278,46 @@ export const SATELLITES: Satellite[] = [
 
 export const heroById = (id: string) => HEROES.find((h) => h.id === id)!;
 
-/* 무대 왼쪽 단의 프로젝트 제목 — 장면 4 에서 01 → 02 로 바뀐다 */
-export const STAGE_HEADS = [
-  { id: "1", num: "01", title: "헐버트 프로젝트" },
-  { id: "2", num: "02", title: "꿈꾸는 아리랑" },
+/* 사업 이름(큰 제목)과 대표 프로젝트(부제 한 줄). 레일·마무리는 짧은 이름을 쓴다 — 이야기 전체는 「함께봄의 네 가지 사업」 */
+export type Business = { id: string; num: string; title: string; sub: string; short: string };
+export const BUSINESSES: Business[] = [
+  { id: "1", num: "01", title: "문화사업", sub: "헐버트 프로젝트 · 서촌 한옥", short: "문화" },
+  { id: "2", num: "02", title: "공모전사업", sub: "꿈꾸는 아리랑 AI 영상 공모전 · AI꿈 플랫폼", short: "공모전" },
+  { id: "3", num: "03", title: "AI 콘텐츠사업", sub: "AI 영상 제작", short: "AI 콘텐츠" },
+  { id: "4", num: "04", title: "일자리창출사업", sub: "AI 영상 크리에이터 · 별님 매칭설명회", short: "일자리창출" },
 ];
+export const STORY_NAME = "함께봄의 네 가지 사업";
+
+/** 세 자리마다 쉼표 — toLocaleString 은 서버(Node ICU)와 브라우저가 다를 수 있어, 하이드레이션되는 렌더에서는 이것만 쓴다 */
+export const commas = (n: number | string) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+/* 무대 왼쪽 단의 사업 제목 — 02 의 첫 장면(키비주얼)에서 01 → 02 로 바뀐다 */
+export const STAGE_HEADS = BUSINESSES.slice(0, 2);
+
+/** 헐버트 전시(사진전·유물전·아리랑 전시) 슬레이트에 작게 다는 함께한 단체 */
+export const HULBERT_CREDIT = "(사)헐버트박사기념사업회와 함께";
 
 /* 장면 설명(슬레이트). 한 화면에 본문은 하나만. 숫자·이름은 검증된 사실만 쓴다. */
 export type Slate = {
   id: string;
+  /** 어느 사업의 장면인지 (BUSINESSES id) — 화면낭독기에서 사업 제목 아래에 묶인다 */
+  biz: "1" | "2";
   kicker: string;
   title: string;
   body: string;
   /** 세로형(휴대폰)용 짧은 본문 */
   bodyM?: string;
   odometer?: boolean;
+  /** 본문 아래 작은 한 줄 — 함께한 단체 */
+  credit?: string;
 };
-/* 본문의 {숫자} 는 숫자 릴(ScrollStory Reel)로 그린다 — 슬레이트가 보이기 시작하면 짧게 굴러 실제 값에 멈춘다.
+/* 본문의 {숫자} 는 숫자 릴(ScrollStory Reel)로 그린다. [ … ] 는 줄바꿈 없이 한 덩어리로 놓인다 — 슬레이트가 보이기 시작하면 짧게 굴러 실제 값에 멈춘다.
    서버 렌더·움직임 줄이기·스크립트 없음에서는 처음부터 최종값이다 */
 
 export const SLATES: Slate[] = [
   {
     id: "1",
+    biz: "1",
     kicker: "기록 · 조선 기록 사진",
     title: "렌즈 앞에 모인 사람들",
     body: "오래된 사진 한 장에도 사람이 모여 있습니다. 헐버트 프로젝트는 그 얼굴들을 다시 봅니다.",
@@ -309,6 +325,7 @@ export const SLATES: Slate[] = [
   },
   {
     id: "2",
+    biz: "1",
     kicker: "기록 · 조선 기록 사진",
     title: "장기판 하나를 둘러싼 사람들",
     body: "세 사람은 판을 내려다보고, 한 아이는 렌즈를 봅니다. 오래전에도 사람들은 한 장면 앞에 모였습니다.",
@@ -316,28 +333,44 @@ export const SLATES: Slate[] = [
   },
   {
     id: "3",
+    biz: "1",
     kicker: "전시 · 서촌 한옥",
     title: "오래된 사진, 다시 액자 속으로",
-    // 날짜 범위는 줄바꿈 없는 공백으로 묶는다 (「– 11.30」만 다음 줄로 떨어지지 않게)
-    body: "헐버트 사진전 「고종의 밀사, 조선을 담다」 2026.08.24 – 11.30 · 헐버트 유물전",
+    // 날짜 범위는 한 덩어리로 묶는다: 줄바꿈 없는 공백( ) + 대시 뒤 단어 잇기(⁠) —
+    // 대시(–) 뒤는 줄바꿈 기회라   만으로는 「2026.08.24 –」 / 「11.30」으로 갈라진다 (유니코드 LB12a)
+    body: "헐버트 사진전 「고종의 밀사, 조선을 담다」 2026.08.24\u00a0–\u2060\u00a011.30 · 헐버트 유물전",
     odometer: true,
+    credit: HULBERT_CREDIT,
   },
   {
     id: "4",
-    kicker: "전시 · 2026.03.19 – 04.19",
+    biz: "1",
+    kicker: "지난 전시 · 2026.03.19\u00a0–\u2060\u00a004.19",
     title: "「아리랑, 130년 전 한국의 보물을 찾다」",
-    body: "헐버트가 처음 서양 악보로 옮긴 아리랑을 전시로 다시 불렀습니다. 언론보도 {13}건.",
-    bodyM: "아리랑 전시 · 언론보도 {13}건",
+    body: "헐버트가 처음 서양 악보로 옮긴 아리랑을, AI 영상·음악으로 다시 불렀습니다. 언론보도 {13}건.",
+    bodyM: "AI 영상·음악으로 다시 부른 아리랑 · 언론보도 {13}건",
+    credit: HULBERT_CREDIT,
+  },
+  {
+    // 02 공모전사업의 첫 장면 — 01 의 아리랑에서 넘어오는 한 줄
+    id: "kv",
+    biz: "2",
+    kicker: "1896년의 아리랑에서",
+    title: "헐버트의 아리랑을, 이번엔 AI로",
+    body: "AI로 만든 아리랑 영상을 모으는 공모전을 열었습니다.",
   },
   {
     id: "5",
-    kicker: "공모전 · 꿈꾸는 아리랑",
+    biz: "2",
+    kicker: "공모전 · 출품작",
     title: "462편의 아리랑이 모이다",
-    body: "꿈꾸는 아리랑 AI 영상 공모전 · 출품 {462}편 · AI꿈 플랫폼 참여자 {2384}명",
+    // 두 숫자는 따로 — 2,384명은 공모전 참가자가 아니라 AI꿈 플랫폼 참여자다.
+    // [ … ] 는 한 줄로 묶인다: 좁은 폭에서도 「참여자」와 「2,384명」이 갈라지지 않고 「·」 뒤에서 줄이 바뀐다 (NEW-4)
+    body: "[공모전 출품 {462}편] · [AI꿈 플랫폼 참여자 {2384}명]",
   },
 ];
 
-/* 무대 끝: 모여드는 인화 사진들 (12장) — 두 프로젝트에서 본 사람들과 함께봄이 만든 영상 속 사람들이 한 장에 모인다.
+/* 무대 끝: 모여드는 인화 사진들 (12장) — 두 사업에서 본 사람들과 함께봄이 만든 영상 속 사람들이 한 장에 모인다.
    AI로 만든 팀 사진은 쓰지 않는다. 글자가 큰 표지(고객 로고·제목)는 시선을 뺏으므로 글자 없는 사람 스틸만 쓴다.
    x,y = 묶음 안 중심 위치(%), m = 휴대폰 위치(없으면 숨김), z = 겹칠 때 위로 올릴 카드. 회전·흩어짐은 시드 난수. */
 const GATHER_BASE: { src: string; x: number; y: number; m?: [number, number]; z?: number }[] = [
@@ -375,7 +408,7 @@ export const GATHER = (() => {
   return items.map((it) => ({ ...it, mframe: mframe[it.i], rank: order.indexOf(it.i) }));
 })();
 
-/* 03 AI 영상 제작: 벽이 깨진 뒤 영상 위에 놓이는 실제 고객 영상의 장면 (600w) */
+/* 03 AI 콘텐츠사업: 벽이 깨진 뒤 영상 위에 놓이는 실제 고객 영상의 장면 (600w) */
 export const WORK_STILLS = [
   { src: "/renewal/ch1/600/works-juan-kimchi.webp", label: "주안이네 김치", alt: "주안이네 김치 영상의 한 장면" },
   { src: "/renewal/ch1/600/works-daon-patent.webp", label: "다온 국제특허", alt: "다온 국제특허 영상의 표지 장면" },
@@ -383,10 +416,8 @@ export const WORK_STILLS = [
   { src: "/renewal/ch1/600/still-kkumkkum-family.webp", label: "꿈꿈송", alt: "한 상에 둘러앉아 웃으며 식사하는 네 식구 — 꿈꿈송 영상 속 장면" },
 ];
 
-/** 04 별님 · 매칭설명회 일정 (시간·장소는 신청 후 개별 안내) */
-export const BRIEFING_DATES = ["10/23", "10/30", "11/6"];
 
-/* ───────────────────────── 03 AI 영상 제작: 벽 ───────────────────────── */
+/* ───────────────────────── 03 AI 콘텐츠사업: 벽 ───────────────────────── */
 
 type Pt = [number, number];
 
@@ -422,38 +453,42 @@ function buildShards(cols: number, rows: number) {
 const TRIS = buildShards(6, 4);
 const f2 = (n: number) => Math.round(n * 100) / 100;
 
-export const SHARDS = (() => {
-  // 승인된 「클래식」 부서짐과 같은 난수열 (시드 7, 파편당 6개)
-  const classic = seeded(7);
-  const extra = seeded(11);
-  const list = TRIS.map((t, i) => {
-    const cx = (t[0][0] + t[1][0] + t[2][0]) / 3;
-    const cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
-    // 이음매가 보이지 않게 중심에서 2% 키운다
-    const grown = t.map(([x, y]) => [cx + (x - cx) * 1.02, cy + (y - cy) * 1.02] as Pt);
-    const xs = grown.map((p) => p[0]);
-    const ys = grown.map((p) => p[1]);
-    const minX = Math.min(...xs),
-      maxX = Math.max(...xs),
-      minY = Math.min(...ys),
-      maxY = Math.max(...ys);
-    const w = maxX - minX,
-      h = maxY - minY;
-    const clip = `polygon(${grown.map(([x, y]) => `${f2(((x - minX) / w) * 100)}% ${f2(((y - minY) / h) * 100)}%`).join(",")})`;
-    const c = Array.from({ length: 6 }, () => classic());
-    const e = { rx: (extra() - 0.5) * 140, ry: (extra() - 0.5) * 140, toward: extra() < 0.25, ts: 1.3 + extra() * 0.4 };
-    return {
-      i,
-      box: { left: f2(minX), top: f2(minY), width: f2(w), height: f2(h) },
-      clip,
-      cx,
-      cy,
-      origin: `${f2(((cx - minX) / w) * 100)}% ${f2(((cy - minY) / h) * 100)}%`,
-      c,
-      e,
-    };
-  });
-  // 셔터가 닫히는 지점(1장 무대 중심)에서 먼 순서 — 데스크톱/세로형 각각
+type ShardFx = { c: number[]; e: { rx: number; ry: number; toward: boolean; ts: number } };
+
+/** 다각형 하나를 파편 하나로 — 상자(%) · 상자 기준 0–100 꼭짓점 · 중심 · 기준점 */
+function shardOf(poly: Pt[], i: number, fx: ShardFx) {
+  const n = poly.length;
+  const cx = poly.reduce((a, p) => a + p[0], 0) / n;
+  const cy = poly.reduce((a, p) => a + p[1], 0) / n;
+  // 이음매가 보이지 않게 중심에서 2% 키운다
+  const grown = poly.map(([x, y]) => [cx + (x - cx) * 1.02, cy + (y - cy) * 1.02] as Pt);
+  const xs = grown.map((p) => p[0]);
+  const ys = grown.map((p) => p[1]);
+  const minX = Math.min(...xs),
+    maxX = Math.max(...xs),
+    minY = Math.min(...ys),
+    maxY = Math.max(...ys);
+  const w = maxX - minX,
+    h = maxY - minY;
+  /* 같은 다각형을 상자 기준 0–100 좌표로 — 파편은 SVG 다각형으로 그린다(clip-path 를 쓰면 부서지는 동안 합성 레이어마다 마스크 층이 따로 생긴다) */
+  const pts = grown.map(([x, y]) => `${f2(((x - minX) / w) * 100)},${f2(((y - minY) / h) * 100)}`).join(" ");
+  /* 바탕 색 세 가지 (예전 :nth-child(3n) · (5n) 와 같은 순서) */
+  const tone = (i + 1) % 5 === 0 ? 2 : (i + 1) % 3 === 0 ? 1 : 0;
+  return {
+    i,
+    box: { left: f2(minX), top: f2(minY), width: f2(w), height: f2(h) },
+    pts,
+    tone,
+    cx,
+    cy,
+    origin: `${f2(((cx - minX) / w) * 100)}% ${f2(((cy - minY) / h) * 100)}%`,
+    c: fx.c,
+    e: fx.e,
+  };
+}
+
+/** 셔터가 닫히는 지점(1장 무대 중심)에서 먼 순서 — 데스크톱/세로형 각각 */
+function ranked<S extends { i: number; cx: number; cy: number }>(list: S[]) {
   const rankFrom = (ox: number, oy: number) => {
     const order = [...list].sort((a, b) => Math.hypot((a.cx - ox) * 1.6, a.cy - oy) - Math.hypot((b.cx - ox) * 1.6, b.cy - oy)).map((s) => s.i);
     return list.map((s) => order.indexOf(s.i));
@@ -461,6 +496,32 @@ export const SHARDS = (() => {
   const rankD = rankFrom(62, 56);
   const rankM = rankFrom(50, 44);
   return list.map((s) => ({ ...s, rankD: rankD[s.i], rankM: rankM[s.i], dist: Math.hypot((s.cx - 50) * 1.6, s.cy - 50) }));
+}
+
+export const SHARDS = (() => {
+  // 승인된 「클래식」 부서짐과 같은 난수열 (시드 7, 파편당 6개)
+  const classic = seeded(7);
+  const extra = seeded(11);
+  const list = TRIS.map((t, i) => {
+    const c = Array.from({ length: 6 }, () => classic());
+    const e = { rx: (extra() - 0.5) * 140, ry: (extra() - 0.5) * 140, toward: extra() < 0.25, ts: 1.3 + extra() * 0.4 };
+    return shardOf(t, i, { c, e });
+  });
+  return ranked(list);
+})();
+
+/** 세로형(휴대폰) 벽: 같은 격자 칸의 두 삼각형을 한 조각(사각형)으로 — 파편 수가 절반(24)이라 부서지는 동안 칠하기·합성이 절반이다 (NEW-perf-2).
+    모양·이음매·자리(같은 격자)는 그대로, 날아가는 성질(c · e)은 그 칸의 첫 삼각형 것을 쓴다 */
+export const SHARDS_M = (() => {
+  const list = Array.from({ length: TRIS.length / 2 }, (_, k) => {
+    const pts: Pt[] = [];
+    for (const p of [...TRIS[2 * k], ...TRIS[2 * k + 1]]) if (!pts.some((q) => q[0] === p[0] && q[1] === p[1])) pts.push(p);
+    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+    const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    pts.sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx));
+    return shardOf(pts, k, SHARDS[2 * k]);
+  });
+  return ranked(list);
 })();
 
 /** 파편 경계에서 뽑은 금(크랙) — 중심에서 가까운 순으로 6묶음 */
@@ -495,9 +556,9 @@ export const CRACKS = (() => {
   );
 })();
 
-/* ───────────────────────── 04 별님 · 매칭설명회: 봄 ───────────────────────── */
+/* ───────────────────────── 04 일자리창출사업: 봄 ───────────────────────── */
 
-/* 04 별님 · 매칭설명회의 사람들 — 함께봄이 만든 영상 「프리랜서 모집송」 속 장면이다.
+/* 04 일자리창출사업의 사람들 — 함께봄이 만든 영상 「프리랜서 모집송」 속 장면이다.
    실제 함께봄 직원·별님 사진으로 소개하지 않는다: 사람마다 이름·팀 라벨을 달지 않고, 띠 아래에 영상 속 장면임을 한 번 밝힌다.
    pos = 좁게 잘릴 때(작은 휴대폰 4:5) 사람들이 남도록 맞출 초점 */
 export const PEOPLE = [

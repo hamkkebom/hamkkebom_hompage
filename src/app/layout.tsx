@@ -9,8 +9,11 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
    「next/font/google queries have exactly one entry」 오류 원인이었고, 홈은 Pretendard 만 쓴다.
    다른 페이지가 참조하는 --font-noto-kr / --font-outfit 은 globals.css 에서 Pretendard 스택으로 정의한다. */
 
-const SITE_DESCRIPTION =
-  "사람이 모이면, 봄이 됩니다. 함께봄은 사람이 모이는 곳입니다 — 헐버트 프로젝트 · 꿈꾸는 아리랑 · AI 영상 제작 · 별님 매칭설명회, 그리고 AI 영상 · 홈페이지 · 마케팅 제작까지.";
+/* 함께봄의 네 가지 사업 — 사업 이름(일반어) 옆에 대표 프로젝트(고유명사)를 붙여 검색에 걸리게 한다 */
+const BUSINESS_LINE =
+  "문화사업(헐버트 프로젝트) · 공모전사업(꿈꾸는 아리랑 AI 영상 공모전) · AI 콘텐츠사업(AI 영상 · 홈페이지 · 마케팅 제작, 기업 AI 교육) · 일자리창출사업(AI 영상 크리에이터 매칭설명회)";
+
+const SITE_DESCRIPTION = `사람이 모이면, 봄이 됩니다. 함께봄은 ${BUSINESS_LINE}으로 사람을 모읍니다.`;
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -18,8 +21,7 @@ const organizationJsonLd = {
   name: "함께봄",
   url: "https://hamkkebom.com",
   logo: "https://hamkkebom.com/logo.png",
-  description:
-    "사람이 모이는 곳, 함께봄. 헐버트 프로젝트 · 꿈꾸는 아리랑 · AI 영상 제작 · 별님 매칭설명회를 이끌고, AI 영상 · 홈페이지 · 마케팅을 제작합니다.",
+  description: `사람이 모이는 곳, 함께봄. ${BUSINESS_LINE} — 네 가지 사업으로 사람을 모읍니다.`,
   email: "info@hamkkebom.com",
   sameAs: [
     "https://www.instagram.com/hamkkebom_official",
@@ -58,7 +60,11 @@ export const metadata: Metadata = {
   keywords: [
     "함께봄",
     "헐버트 프로젝트",
+    "헐버트 사진전",
+    "아리랑 전시",
     "꿈꾸는 아리랑",
+    "AI 영상 공모전",
+    "AI꿈",
     "AI 영상 제작",
     "AI 홈페이지 제작",
     "AI 마케팅",
@@ -137,21 +143,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-        {/* Meta Pixel */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `!function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '3886881221608564');
-              fbq('track', 'PageView');`,
-          }}
-        />
         <noscript>
           {/* 추적 픽셀(1×1, 보이지 않음) — next/image 대상이 아니다 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -178,6 +169,10 @@ export default function RootLayout({
           </>
         )}
         {children}
+        {/* Meta Pixel — 첫 화면(하이드레이션·워드마크 연출)과 메인 스레드를 다투지 않게 load 뒤 한가할 때 붙인다 */}
+        <Script id="meta-pixel" strategy="lazyOnload">
+          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','3886881221608564');fbq('track','PageView');`}
+        </Script>
       </body>
     </html>
   );
