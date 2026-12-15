@@ -163,30 +163,40 @@ export function createStoryFeel(o: Opts): StoryFeel {
      움직이는 것은 사진(액자 [data-frame])과 문짝 감싸개뿐이다 — 캡션(figcaption)은 액자의 형제라 속도에 흔들리지 않는다 (I2 · §5.1).
      모여드는 인화(필름 번호가 붙은 카드)는 이 스프링을 받지 않는다. 거리는 예전 층 기준(층 높이의 0.85% · 1.6%)과 같은 px 로 쓴다 */
   const mass = spring(10.95, 0.62);
-  type FrameCh = { y: Chan; s: Chan | null; k: number; ks: number };
-  const frameChans = (scope: HTMLElement | null, k: number, ks: number, sel: string, withScale = true): FrameCh[] =>
+  /* gate: 보이는지 가늠할 상자(사진은 figure, 문짝은 자기 자신). off: 이 화면 꼴에서 그리지 않는 상자(display:none) */
+  type FrameCh = { y: Chan; s: Chan | null; k: number; ks: number; gate: HTMLElement; off: boolean };
+  const frameChans = (scope: HTMLElement | null, k: number, ks: number, sel: string, gateSel?: string): FrameCh[] =>
     scope
       ? Array.from(scope.querySelectorAll<HTMLElement>(sel)).map((n) => ({
           y: chan(gsap.quickSetter(n, "y", "px") as (v: number) => void, 0.02, 0),
-          s: withScale ? chan(scaleSetter(n), 1e-4, 1) : null,
+          s: chan(scaleSetter(n), 1e-4, 1),
           k,
           ks,
+          gate: (gateSel && n.closest<HTMLElement>(gateSel)) || n,
+          off: false,
         }))
       : [];
   const massFrames: FrameCh[] = [
-    ...frameChans(hero, 0.85, 0.006, "[data-plate] [data-frame]"),
+    ...frameChans(hero, 0.85, 0.006, "[data-plate] [data-frame]", "[data-plate]"),
     // 문짝(사진 위를 덮는 판)도 사진과 함께 — 문 가장자리 밖으로 사진이 비어져 나오지 않게
     ...frameChans(hero, 0.85, 0.006, "[data-doors]"),
-    ...frameChans(sat, 1.6, 0.012, "[data-sat] [data-frame]"),
+    ...frameChans(sat, 1.6, 0.012, "[data-sat] [data-frame]", "[data-sat]"),
   ];
+  /** 그리지 않는 상자는 빼 둔다 — 레이아웃을 읽으므로 빌드·리프레시 때만 (세로형 ↔ 가로형은 다시 빌드한다) */
+  const markOff = () => massFrames.forEach((f) => (f.off = f.gate.offsetParent === null));
+  markOff();
   const CAP = 1.08; // 정규화 상한 (≈8% 넘침까지)
   const clampN = (x: number) => Math.max(-CAP, Math.min(CAP, x));
   const writeMass = (x: number) => {
     const n = clampN(x);
     const sc = tier === "full" ? depthScale : 0;
     for (const f of massFrames) {
-      writes += put(f.y, (n * f.k * amp * vhPx) / 100);
-      if (f.s) writes += put(f.s, 1 + Math.abs(n) * f.ks * sc);
+      if (f.off) continue;
+      /* 지금 숨은 사진(autoAlpha 0 → 인라인 visibility:hidden)에는 쓰지 않는다 — 제자리로 한 번만 돌려 두고 쉰다.
+         한 무대에 사진은 두세 장만 보이는데 스무 장 남짓에 매 틱 transform 을 써서 스타일 재계산이 몰렸다 (NEW-perf-2) */
+      const idle = f.gate.style.visibility === "hidden";
+      writes += put(f.y, idle ? 0 : (n * f.k * amp * vhPx) / 100);
+      if (f.s) writes += put(f.s, idle ? 1 : 1 + Math.abs(n) * f.ks * sc);
     }
   };
 
@@ -405,6 +415,7 @@ export function createStoryFeel(o: Opts): StoryFeel {
 
   const refresh = () => {
     measure();
+    markOff();
     sig.reset(tl.time());
     tPrev = tl.time();
     skip = 2;

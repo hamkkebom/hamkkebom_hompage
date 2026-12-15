@@ -17,11 +17,23 @@ function ensureEases() {
   CustomEase.create("hb.door", "M0,0 C0.12,0 0.2,-0.03 0.3,-0.022 C0.46,-0.01 0.52,0.7 1,1");
   // 한 번 넘쳤다 자리 잡는 곡선 (숫자·초점 충격)
   CustomEase.create("hb.settle", "M0,0 C0.2,0.9 0.32,1.03 0.52,1.016 C0.7,1.004 0.84,1 1,1");
-  /* 합성 레이어는 CSS(will-change, 구간 단위)만 정한다. GSAP 기본값(force3D "auto")은 트윈 진행 중에는 translate3d,
-     끝나면 translate 로 써서 요소가 트윈마다 레이어로 올랐다 내렸다 했다 — 한 번 훑는 동안 레이어 390개가 생겼다 사라지며
-     부모 층·문서 층을 다시 래스터했다 (story.module.css 「합성 레이어는 CSS 가」) */
-  gsap.config({ force3D: false });
   easesReady = true;
+}
+
+/* 합성 레이어는 CSS(will-change, 구간 단위)만 정한다. GSAP 기본값(force3D "auto")은 트윈 진행 중에는 translate3d,
+   끝나면 translate 로 써서 요소가 트윈마다 레이어로 올랐다 내렸다 했다 — 한 번 훑는 동안 레이어 390개가 생겼다 사라지며
+   부모 층·문서 층을 다시 래스터했다 (story.module.css 「합성 레이어는 CSS 가」).
+   전역 설정이므로 이야기가 살아 있는 동안만 끈다 — 다른 쪽으로 옮겨 간 뒤의 GSAP 애니메이션은 기본값(auto)으로 돌아간다 (NEW-code-1) */
+let force3DHolds = 0;
+let force3DPrev: gsap.GSAPConfig["force3D"] = "auto";
+function holdForce3D() {
+  if (force3DHolds++ === 0) {
+    force3DPrev = gsap.config().force3D ?? "auto";
+    gsap.config({ force3D: false });
+  }
+}
+function releaseForce3D() {
+  if (force3DHolds > 0 && --force3DHolds === 0) gsap.config({ force3D: force3DPrev });
 }
 
 /** 뷰파인더 무대(01 문화사업 · 02 공모전사업)가 끝나는 시각. 승인된 벽(03)·봄(04)과 마무리는 예전 시각(무대 끝 = 3.1) + SHIFT 에 놓는다.
@@ -141,6 +153,7 @@ export function buildStory(
   scrollTo: (y: number, immediate?: boolean, duration?: number) => void,
 ): StoryApi {
   ensureEases();
+  holdForce3D();
   const { stacked, fine, classic, spacer } = opts;
   /* 시작 등급: 약한 기기는 lite — 파편 3D 회전·미리 칠하기 수는 빌드 때 정한다 (spec §6.4) */
   const tier0 = deviceTier(stacked);
@@ -730,10 +743,11 @@ export function buildStory(
     return { k, x: tx - (ox + k * (f3.L + f3.W / 2 - ox)), y: ty - (oy + k * (f3.T + f3.H / 2 - oy)) };
   };
   capOut(H.h3, T.s3p);
+  // 액자는 초상이 다 드러나기(T.s3p + 0.65) 전에 제자리에 닿는다 — 0.6 이던 때는 마지막 움직임이 막 드러난 수염 위를 지나갔다 (NEW-2)
   tl.fromTo(
     H.h3,
     { x: 0, y: 0, scale: 1, rotation: 0 },
-    { x: () => collage().x, y: () => collage().y, scale: () => collage().k, rotation: 2.5, duration: 0.6, ease: "hb.cam", immediateRender: false },
+    { x: () => collage().x, y: () => collage().y, scale: () => collage().k, rotation: 2.5, duration: 0.5, ease: "hb.cam", immediateRender: false },
     T.s3p,
   );
   reveal(H.h3p, "bottom", T.s3p + 0.1, 0.55);
@@ -1388,6 +1402,7 @@ export function buildStory(
         b.removeAttribute("data-active");
         b.removeAttribute("aria-current");
       });
+      releaseForce3D();
     },
   };
 }
