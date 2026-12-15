@@ -1,164 +1,116 @@
 import Link from "next/link";
-import GNB from "@/components/GNB";
-import ContactAndFooter from "@/components/ContactAndFooter";
+import SiteHeader from "@/components/renewal/SiteHeader";
+import SiteFooter from "@/components/renewal/SiteFooter";
+import site from "@/components/renewal/site.module.css";
 import { BLOG_POSTS } from "@/data/blog-posts";
-
-const categoryLabels: Record<string, string> = {
-  guide: "가이드",
-  insight: "인사이트",
-  "case-study": "성공 사례",
-  comparison: "비교 분석",
-};
+import { CATEGORY_LABELS, formatDate } from "./blogMeta";
+import styles from "./blog.module.css";
 
 export default function BlogIndexPage() {
+  const posts = [...BLOG_POSTS].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const [latest, ...rest] = posts;
+  const counts = Object.entries(
+    posts.reduce<Record<string, number>>((acc, p) => {
+      acc[p.category] = (acc[p.category] || 0) + 1;
+      return acc;
+    }, {}),
+  );
+
   return (
-    <main
-      id="main-content"
-      style={{ background: "var(--bg-color)", minHeight: "100vh", color: "#fff" }}
-    >
-      <GNB />
+    <div className={site.page}>
+      <SiteHeader />
+      <main id="main-content">
+        <section className={styles.hero} aria-labelledby="blog-title">
+          <div className={site.container}>
+            <p className={styles.eyebrow}>블로그 · Blog &amp; Insights</p>
+            <h1 id="blog-title" className={styles.heroTitle}>
+              AI 영상 제작 · 마케팅 인사이트
+            </h1>
+            <p className={styles.heroLead}>
+              AI 영상 제작, 퍼포먼스 마케팅, 브랜딩에 대한 전문 가이드와 실전 노하우를 공유합니다.
+            </p>
+            <ul className={styles.counts} aria-label="분류별 글 수">
+              <li>
+                전체<strong>{posts.length}</strong>
+              </li>
+              {counts.map(([cat, n]) => (
+                <li key={cat}>
+                  {CATEGORY_LABELS[cat] ?? cat}
+                  <strong>{n}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-      <section
-        style={{
-          maxWidth: "1000px",
-          margin: "0 auto",
-          padding: "10rem 1.5rem 4rem",
-          minHeight: "60vh",
-        }}
-      >
-        <header style={{ textAlign: "center", marginBottom: "4rem" }}>
-          <p
-            style={{
-              fontSize: "0.85rem",
-              letterSpacing: "0.3em",
-              color: "var(--accent-color)",
-              marginBottom: "1rem",
-              fontWeight: 600,
-              textTransform: "uppercase",
-            }}
-          >
-            Blog & Insights
-          </p>
-          <h1
-            style={{
-              fontSize: "clamp(2rem, 5vw, 3.5rem)",
-              fontWeight: 900,
-              marginBottom: "1.5rem",
-              lineHeight: 1.2,
-              wordBreak: "keep-all",
-            }}
-          >
-            AI 영상 제작 · 마케팅 인사이트
-          </h1>
-          <p
-            style={{
-              color: "var(--text-secondary)",
-              fontSize: "1.1rem",
-              lineHeight: 1.6,
-              maxWidth: "600px",
-              margin: "0 auto",
-              wordBreak: "keep-all",
-            }}
-          >
-            AI 영상 제작, 퍼포먼스 마케팅, 브랜딩에 대한 전문 가이드와 실전
-            노하우를 공유합니다.
-          </p>
-        </header>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: "2rem",
-          }}
-        >
-          {BLOG_POSTS.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <article
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid var(--border-color)",
-                  borderRadius: "12px",
-                  padding: "2rem",
-                  transition: "all 0.3s ease",
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "0.5rem",
-                    marginBottom: "1rem",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.75rem",
-                      padding: "0.3rem 0.7rem",
-                      borderRadius: "4px",
-                      background: "rgba(0, 240, 255, 0.1)",
-                      color: "var(--accent-color)",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {categoryLabels[post.category] || post.category}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "0.75rem",
-                      color: "var(--text-secondary)",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    {post.readingTime}
+        <section className={styles.listSection} aria-label="블로그 글 목록">
+          <div className={site.container}>
+            {latest && (
+              <Link href={`/blog/${latest.slug}`} className={styles.featured}>
+                <div>
+                  <p className={styles.featuredLabel}>
+                    <span className={styles.chipDark}>{CATEGORY_LABELS[latest.category] ?? latest.category}</span>
+                    최신 글
+                  </p>
+                  <h2 className={styles.featuredTitle}>{latest.title}</h2>
+                </div>
+                <div>
+                  <p className={styles.featuredDesc}>{latest.description}</p>
+                  <p className={styles.meta}>
+                    <time dateTime={latest.publishedAt}>{formatDate(latest.publishedAt)}</time>
+                    <span>{latest.readingTime} 분량</span>
+                  </p>
+                  <span className={styles.featuredMore} aria-hidden="true">
+                    읽기 →
                   </span>
                 </div>
-                <h2
-                  style={{
-                    fontSize: "1.2rem",
-                    fontWeight: 700,
-                    lineHeight: 1.4,
-                    marginBottom: "0.8rem",
-                    wordBreak: "keep-all",
-                    flex: 1,
-                  }}
-                >
-                  {post.title}
-                </h2>
-                <p
-                  style={{
-                    color: "var(--text-secondary)",
-                    fontSize: "0.9rem",
-                    lineHeight: 1.6,
-                    wordBreak: "keep-all",
-                  }}
-                >
-                  {post.description}
-                </p>
-                <div
-                  style={{
-                    marginTop: "1rem",
-                    fontSize: "0.8rem",
-                    color: "var(--text-secondary)",
-                  }}
-                >
-                  {new Date(post.publishedAt).toLocaleDateString("ko-KR")}
-                </div>
-              </article>
-            </Link>
-          ))}
-        </div>
-      </section>
+              </Link>
+            )}
 
-      <ContactAndFooter />
-    </main>
+            {rest.length > 0 && (
+              <>
+                <div className={styles.gridHead}>
+                  <h2 className={styles.gridTitle}>모든 글</h2>
+                  <span className={styles.gridCount}>{rest.length}편</span>
+                </div>
+                <ul className={styles.grid}>
+                  {rest.map((post) => (
+                    <li key={post.slug}>
+                      <Link href={`/blog/${post.slug}`} className={styles.card}>
+                        <span>
+                          <span className={styles.chip}>{CATEGORY_LABELS[post.category] ?? post.category}</span>
+                        </span>
+                        <h3 className={styles.cardTitle}>{post.title}</h3>
+                        <p className={styles.cardDesc}>{post.description}</p>
+                        <p className={styles.meta}>
+                          <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                          <span>{post.readingTime} 분량</span>
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </section>
+
+        <section className={site.ctaBand}>
+          <div className={site.container}>
+            <h2>프로젝트를 시작할 준비가 되셨나요?</h2>
+            <p>함께봄 전문팀과 함께 브랜드의 가치를 영상으로 만들어 보세요.</p>
+            <div className={site.ctaRow}>
+              <Link href="/contact" className={site.ctaLight}>
+                무료 상담 신청하기
+              </Link>
+              <Link href="/media" className={site.ctaOutline}>
+                함께봄 소식 보기
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
