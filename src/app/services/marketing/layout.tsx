@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "퍼포먼스 마케팅 서비스 — 데이터가 증명하는 성과 중심 마케팅",
-  description: "함께봄 마케팅팀이 AI 데이터 분석 기반 브랜드 마케팅, SNS 콘텐츠, 퍼포먼스 광고, 이커머스 솔루션을 제공합니다. 캠페인 ROAS 2000% 달성.",
+  description: "함께봄 마케팅팀이 AI 데이터 분석 기반 브랜드 마케팅, SNS 콘텐츠, 퍼포먼스 광고, 이커머스 솔루션을 제공합니다. 캠페인 ROAS 500% 달성.",
   alternates: { canonical: "https://hamkkebom.com/services/marketing" },
   openGraph: {
     title: "퍼포먼스 마케팅 서비스 | 함께봄",

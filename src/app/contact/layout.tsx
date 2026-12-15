@@ -36,7 +36,7 @@ const localBusinessJsonLd = {
     longitude: 126.9738,
   },
   email: "info@hamkkebom.com",
-  // ⚠️ 전화번호 02-1234-5678은 플레이스홀더이므로 포함하지 않음
+  telephone: "+82-10-4493-4413",
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],

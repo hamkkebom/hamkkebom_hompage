@@ -237,7 +237,7 @@ export const SERVICES: Service[] = [
     stats: [
       { value: "400+", label: "관리 광고 캠페인" },
       { value: "1억+", label: "월평균 광고 집행액" },
-      { value: "2000%", label: "캠페인 달성 ROAS" },
+      { value: "500%", label: "캠페인 달성 ROAS" },
     ],
     categories: [
       {
@@ -320,7 +320,6 @@ export const SERVICES: Service[] = [
     image: { src: "/renewal/team-education.webp", alt: "화이트보드 앞에서 강사가 설명하고 참여자들이 노트북을 펴고 듣는 교육 회의" },
     stats: [
       { value: "200+", label: "교육 수료생" },
-      { value: "92%", label: "수료 후 실무 진출률" },
       { value: "4.9/5", label: "수강생 만족도" },
     ],
     categories: [

@@ -44,6 +44,12 @@ export default function ContactPage() {
                   </dd>
                 </div>
                 <div>
+                  <dt>전화</dt>
+                  <dd>
+                    <a href="tel:010-4493-4413">010-4493-4413</a>
+                  </dd>
+                </div>
+                <div>
                   <dt>찾아오시는 길</dt>
                   <dd>
                     서울 종로구 효자로7길 10

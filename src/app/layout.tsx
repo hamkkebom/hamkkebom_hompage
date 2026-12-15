@@ -23,6 +23,7 @@ const organizationJsonLd = {
   logo: "https://hamkkebom.com/logo.png",
   description: `사람이 모이는 곳, 함께봄. ${BUSINESS_LINE} — 네 가지 사업으로 사람을 모읍니다.`,
   email: "info@hamkkebom.com",
+  telephone: "+82-10-4493-4413",
   sameAs: [
     "https://www.instagram.com/hamkkebom_official",
     "https://www.youtube.com/@hamkkessong",

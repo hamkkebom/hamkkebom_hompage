@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "AI 교육 & 컨설팅 서비스 — 실무 중심 맞춤형 AI 교육",
-  description: "함께봄 교육팀이 기업 맞춤형 AI 교육, AI 툴 실습, 창업 컨설팅, 정부지원사업 연계를 제공합니다. 수료 후 실무 진출률 92%, 수강생 만족도 4.9/5.",
+  description: "함께봄 교육팀이 기업 맞춤형 AI 교육, AI 툴 실습, 창업 컨설팅, 정부지원사업 연계를 제공합니다. 수강생 만족도 4.9/5.",
   alternates: { canonical: "https://hamkkebom.com/services/education" },
   openGraph: {
     title: "AI 교육 & 컨설팅 서비스 | 함께봄",

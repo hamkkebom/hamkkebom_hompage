@@ -211,6 +211,12 @@ export default function AboutIntroPage() {
                     <a href="mailto:info@hamkkebom.com">info@hamkkebom.com</a>
                   </dd>
                 </div>
+                <div>
+                  <dt>전화</dt>
+                  <dd>
+                    <a href="tel:010-4493-4413">010-4493-4413</a>
+                  </dd>
+                </div>
               </dl>
             </div>
             <ul className={styles.moreList}>
