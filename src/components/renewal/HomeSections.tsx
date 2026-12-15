@@ -25,9 +25,9 @@ const SERVICES = [
     href: "/services/marketing",
   },
   {
-    title: "기업 AI 교육",
-    desc: "기업 맞춤 AI 교육과 실습. 배운 사람이 함께봄과 함께 일하는 크리에이터로 자랍니다.",
-    tags: ["기업 교육", "AI 툴 실습", "퍼스널브랜딩"],
+    title: "AI 교육",
+    desc: "AI로 개발하는 법, AI로 영상을 만드는 법을 실습으로 배웁니다. 기업 맞춤 교육도 함께 설계합니다.",
+    tags: ["AI 개발", "AI 영상제작", "기업 교육", "AI 툴 실습"],
     href: "/services/education",
   },
 ];
@@ -124,10 +124,11 @@ const BUSINESS_CARDS: BizCard[] = [
       alt: "한 상에 둘러앉아 웃으며 식사하는 네 식구 — 꿈꿈송 영상 속 장면",
     },
     caption: "AI 영상 「꿈꿈송」 속 장면",
-    desc: "기업과 브랜드의 영상·홈페이지·마케팅을 AI로 만들고, 기업 AI 교육까지 맡습니다.",
+    desc: "기업과 브랜드의 영상·홈페이지·마케팅을 AI로 만들고, AI로 개발하고 영상 만드는 법을 가르칩니다.",
     items: [
       { name: "AI 영상 제작", meta: ["노래광고영상", "브랜드 필름", "숏폼"] },
-      { name: "AI 홈페이지 제작 · AI 마케팅 · 기업 AI 교육" },
+      { name: "AI 교육", meta: ["AI 개발", "AI 영상제작", "기업 맞춤 교육"] },
+      { name: "AI 홈페이지 제작 · AI 마케팅" },
     ],
     links: [
       { label: "서비스 보기", href: "/#services" },

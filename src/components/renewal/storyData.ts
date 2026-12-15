@@ -283,7 +283,7 @@ export type Business = { id: string; num: string; title: string; sub: string; sh
 export const BUSINESSES: Business[] = [
   { id: "1", num: "01", title: "문화사업", sub: "헐버트 프로젝트 · 서촌 한옥", short: "문화" },
   { id: "2", num: "02", title: "공모전사업", sub: "꿈꾸는 아리랑 AI 영상 공모전 · AI꿈 플랫폼", short: "공모전" },
-  { id: "3", num: "03", title: "AI 콘텐츠사업", sub: "AI 영상 제작", short: "AI 콘텐츠" },
+  { id: "3", num: "03", title: "AI 콘텐츠사업", sub: "AI 영상 제작 · AI 교육", short: "AI 콘텐츠" },
   { id: "4", num: "04", title: "일자리창출사업", sub: "AI 영상 크리에이터 · 별님 매칭설명회", short: "일자리창출" },
 ];
 export const STORY_NAME = "함께봄의 네 가지 사업";
