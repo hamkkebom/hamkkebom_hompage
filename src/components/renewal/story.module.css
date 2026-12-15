@@ -9,6 +9,14 @@
   display: block;
 }
 
+/* 홈에서는 옛 디자인의 body 배경(어두운 사진 + background-attachment: fixed)을 끈다 — 화면에는 .page 의 종이색에 가려 보이지 않지만,
+   고정 배경은 스크롤 프레임마다 문서 전체 층을 다시 칠하게 한다(한 번 훑는 동안 #document 래스터 1,300번 · 스크롤을 메인 스레드로 끌어온다).
+   옛 배경은 전 페이지 이전 뒤 globals.css 에서 지운다 (리뉴얼 브리프) */
+:global(html):has(.story),
+:global(html):has(.story) :global(body) {
+  background: #fbf8f2;
+}
+
 /* 글꼴 규칙: 이 이야기는 Pretendard 한 가지로만 쓴다 (세리프 혼용 없음). 숫자는 고정폭 숫자(tabular-nums) */
 .story {
   --num-font: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
@@ -1660,12 +1668,19 @@
   /* 움직이지 않는 전체 화면 층 — 따로 한 번 그려 두고 아래 층이 움직여도 다시 칠하지 않는다 */
   contain: strict;
   transform: translateZ(0);
-  transition: opacity 0.3s linear;
+  transition:
+    opacity 0.3s linear,
+    visibility 0s linear;
 }
 
-/* 어두운 03 구간(벽·영상)에서는 그레인을 내린다 — 먹벽·영상 위 5% 그레인은 보이지 않고, 전체 화면 합성 한 장만 더한다 */
+/* 어두운 03 구간(벽·영상)에서는 그레인을 내린다 — 먹벽·영상 위 5% 그레인은 보이지 않고, 전체 화면 합성 한 장만 더한다.
+   다 옅어진 뒤(0.3초)에는 그리지도 않는다(visibility) — 부서짐·영상 구간에 빈 전체 화면 층이 하나 덜 합성된다 */
 .grain[data-dark] {
   opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s linear,
+    visibility 0s linear 0.3s;
 }
 
 /* 쌓는 순서 */
@@ -1868,6 +1883,54 @@
   .ch1[data-photos] .shot [data-img],
   .works[data-photos] .workMask img,
   .people[data-photos] .personMask img {
+    will-change: transform;
+  }
+
+  /* ── 합성 레이어는 CSS 가 「구간 단위」로만 정한다 (GSAP force3D:false — storyTimeline) ──
+     예전에는 GSAP 이 트윈마다 translate3d(진행 중) ↔ translate(끝) 을 오가며 요소를 레이어로 올렸다 내렸다 했다:
+     한 번 훑는 동안 레이어 390개가 생겼다 사라지고(2D↔3D 465번), 그때마다 부모 층과 문서 전체 층(#document)이 다시 래스터됐다
+     (GPU 래스터 3.2초 · 데스크톱 프레임 대부분을 차지). 이제 움직이는 큰 그림(사진 판·액자·문·벽·꽃잎·사람·고객 영상)은
+     자기 구간 동안 늘 레이어이고, 작은 글 줄·브래킷은 레이어 없이 자기 층에서 다시 칠해진다(글자는 칠하기가 싸다) */
+
+  /* 무대 전체를 한 층으로 — 무대 안의 다시 칠하기가 문서 전체 층(17,000px)을 건드리지 않는다 */
+  .stage {
+    will-change: transform;
+  }
+
+  /* 01·02 무대: 사진 판(크기·위치·투명도)과 액자(무게 스프링) — 무대 구간 동안만 */
+  .ch1[data-photos] .shot,
+  .ch1[data-photos] .shot [data-frame],
+  .ch1[data-photos] .scrim,
+  .ch1[data-photos] .spot {
+    will-change: transform;
+  }
+
+  /* 첫 화면: 창호 문짝(격자 그라디언트 · 그림자)과 문틈 빛, 두 낱말, 옅은 사람들 — 다 걷히면 숨겨져 그려지지 않는다 */
+  .doors,
+  .door,
+  .seam,
+  .seamGlow,
+  .letter,
+  .px,
+  .ghost {
+    will-change: transform;
+  }
+
+  /* 뷰파인더 브래킷·십자선과 진행 막대: 작지만 거의 매 프레임 움직인다 — 자기 레이어로 옮겨 다니고, 화면 크기 층을 다시 칠하지 않는다 */
+  .corner,
+  .cross,
+  .railFill,
+  .railBar > span {
+    will-change: transform;
+  }
+
+  /* 03: 벽은 한 층(파편이 자라는 동안 벽 층만 다시 칠한다) · 04: 새벽빛 · 꽃잎 · 사람들 · 고객 영상 장면 */
+  .wall,
+  .dawn,
+  .petal,
+  .people[data-photos],
+  .people[data-photos] .person,
+  .works[data-photos] .work {
     will-change: transform;
   }
 

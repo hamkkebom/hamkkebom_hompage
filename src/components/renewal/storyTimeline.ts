@@ -17,6 +17,10 @@ function ensureEases() {
   CustomEase.create("hb.door", "M0,0 C0.12,0 0.2,-0.03 0.3,-0.022 C0.46,-0.01 0.52,0.7 1,1");
   // 한 번 넘쳤다 자리 잡는 곡선 (숫자·초점 충격)
   CustomEase.create("hb.settle", "M0,0 C0.2,0.9 0.32,1.03 0.52,1.016 C0.7,1.004 0.84,1 1,1");
+  /* 합성 레이어는 CSS(will-change, 구간 단위)만 정한다. GSAP 기본값(force3D "auto")은 트윈 진행 중에는 translate3d,
+     끝나면 translate 로 써서 요소가 트윈마다 레이어로 올랐다 내렸다 했다 — 한 번 훑는 동안 레이어 390개가 생겼다 사라지며
+     부모 층·문서 층을 다시 래스터했다 (story.module.css 「합성 레이어는 CSS 가」) */
+  gsap.config({ force3D: false });
   easesReady = true;
 }
 
@@ -432,6 +436,8 @@ export function buildStory(
   type Timed = { at: number; on: boolean | null; tw: gsap.core.Animation };
   const timed: Timed[] = [];
   const settleHit = (settle: HTMLElement[], kind: "settle" | "odo") => () => {
+    // 그 숫자가 이 화면에서 숨어 있으면(낮은 휴대폰의 오도미터 줄 등) 울릴 것이 없다
+    if (!settle.length) return;
     if (kind === "odo") {
       gsap
         .timeline()
