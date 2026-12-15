@@ -46,3 +46,6 @@ next-env.d.ts
 
 # perf bench output (scripts/perf)
 /scripts/perf/out/
+
+# oh-my-claudecode local state
+.omc/
