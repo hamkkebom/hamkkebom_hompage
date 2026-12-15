@@ -1,0 +1,1124 @@
+/* 회사소개 묶음(/about, /about/intro, /about/org, /about/location) 공용 스타일.
+   토큰은 홈 리뉴얼(site.module.css)·/join 과 같은 값 — SiteHeader/SiteFooter 도 이 변수를 쓴다 */
+.page {
+  --r-ink: #17140f;
+  --r-paper: #fbf8f2;
+  --r-tint: #f4efe5;
+  --r-spring: #f2a12e;
+  --r-spring-soft: #fff3de;
+  --r-muted: #5f5a52;
+  --r-faint: #9a948a;
+  --r-line: rgba(23, 20, 15, 0.12);
+  --a-spring-ink: #8a5300; /* 밝은 바탕 위 작은 강조 글씨 (대비 확보) */
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--r-paper);
+  color: var(--r-ink);
+  font-family: "Pretendard Variable", Pretendard, var(--font-noto-kr), -apple-system, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+:global(html):has(.page) {
+  scroll-behavior: smooth;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.container {
+  width: min(1200px, 100% - 48px);
+  margin: 0 auto;
+}
+
+.anchor {
+  scroll-margin-top: 88px;
+}
+
+.accent {
+  color: var(--r-spring);
+}
+
+.brDesktop {
+  display: inline;
+}
+
+/* ── 공통 섹션 ── */
+.section {
+  padding: clamp(72px, 10vw, 140px) 0;
+}
+
+.sectionTint {
+  background: var(--r-tint);
+}
+
+.sectionHead {
+  max-width: 720px;
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+
+.sectionHeadRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--a-spring-ink);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.sectionLead {
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.75;
+  color: var(--r-muted);
+  text-wrap: pretty;
+}
+
+.underline {
+  font-weight: 700;
+  color: var(--r-ink);
+  box-shadow: inset 0 -0.45em 0 var(--r-spring-soft);
+}
+
+.textLink {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--r-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── 버튼 ── */
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.btnPrimary {
+  background: var(--r-ink);
+  color: #fff;
+}
+
+.btnPrimary:hover {
+  transform: translateY(-2px);
+}
+
+.btnGhost {
+  border: 1.5px solid var(--r-ink);
+  color: var(--r-ink);
+  background: transparent;
+}
+
+.btnGhost:hover {
+  background: rgba(23, 20, 15, 0.05);
+}
+
+.page a:focus-visible {
+  outline: 3px solid var(--r-spring);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.btnPrimary:focus-visible,
+.btnGhost:focus-visible {
+  border-radius: 999px;
+}
+
+/* ── 히어로 ── */
+.hero {
+  padding: calc(68px + clamp(48px, 8vw, 110px)) 0 clamp(48px, 6vw, 80px);
+  background:
+    radial-gradient(60% 70% at 88% 12%, rgba(242, 161, 46, 0.2), transparent 70%),
+    radial-gradient(50% 60% at 4% 100%, rgba(242, 161, 46, 0.08), transparent 70%),
+    var(--r-paper);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(40px, 6.4vw, 84px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.heroLead {
+  max-width: 640px;
+  margin: 28px 0 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.8;
+  color: var(--r-muted);
+  text-wrap: pretty;
+}
+
+.heroFigure {
+  margin-top: clamp(40px, 6vw, 72px);
+  margin-bottom: 0;
+}
+
+.heroFigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  border-radius: 24px;
+  background: var(--r-tint);
+}
+
+.heroFigure figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--r-muted);
+}
+
+/* ── 회사소개 탭 ──
+   고정(sticky)하지 않는다: globals.css 의 body overflow-x 때문에 body 가 스크롤 상자가 되어 sticky 가 붙지 않는다 */
+.subNav {
+  background: var(--r-paper);
+  border-top: 1px solid var(--r-line);
+  border-bottom: 1px solid var(--r-line);
+}
+
+.subNav ul {
+  display: flex;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.subNav ul::-webkit-scrollbar {
+  display: none;
+}
+
+.subNav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--r-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.subNav a:hover {
+  color: var(--r-ink);
+}
+
+.subNav a[aria-current="page"] {
+  color: var(--r-ink);
+  font-weight: 800;
+}
+
+.subNav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--r-spring);
+}
+
+.subNav li:first-child a {
+  padding-left: 0;
+}
+
+.subNav li:first-child a[aria-current="page"]::after {
+  left: 0;
+}
+
+.subNav a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ── 탄생과 철학 ── */
+.philGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.philCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(28px, 2.6vw, 36px) clamp(24px, 2.4vw, 32px) clamp(30px, 2.8vw, 40px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--r-line);
+  overflow: hidden;
+}
+
+.philCard::after {
+  content: "";
+  position: absolute;
+  left: clamp(24px, 2.4vw, 32px);
+  right: clamp(24px, 2.4vw, 32px);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--r-spring);
+}
+
+.philNo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--a-spring-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.philCard h3 {
+  margin: 0;
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.philSub {
+  align-self: flex-start;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--r-spring-soft);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--a-spring-ink);
+}
+
+.philCard p:last-child {
+  margin: 4px 0 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.65;
+  color: var(--r-muted);
+}
+
+/* ── 비전 · 미션 ── */
+.dark {
+  padding: clamp(72px, 9vw, 120px) 0;
+  background: var(--r-ink);
+  color: #fff;
+}
+
+.vmGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.vmItem {
+  padding: 32px 40px 8px 0;
+}
+
+.vmItem + .vmItem {
+  padding-left: 40px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.vmLabel {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--r-spring);
+}
+
+.vmText {
+  margin: 18px 0 0;
+  font-size: clamp(24px, 2.8vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+
+/* ── 네 가지 사업 ── */
+.bizList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--r-ink);
+}
+
+.bizList li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 0.9fr) minmax(0, 1.4fr);
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--r-line);
+}
+
+.bizNo {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--a-spring-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bizName {
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.bizSub {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--r-muted);
+}
+
+/* ── 나아갈 미래 (목표) ── */
+.goalGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goalCard {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.4vw, 32px);
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--r-line);
+}
+
+.goalLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.goalLabel span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--r-line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--r-muted);
+}
+
+.goalValue {
+  margin: 20px 0 14px;
+  font-size: clamp(38px, 3.6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.goalValue span {
+  margin-left: 4px;
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+  color: var(--a-spring-ink);
+}
+
+.goalDesc {
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--r-line);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--r-muted);
+}
+
+/* ── 회사 정보 ── */
+.companyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.infoList {
+  margin: 32px 0 0;
+  border-top: 2px solid var(--r-ink);
+}
+
+.infoList div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--r-line);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.infoList dt {
+  font-weight: 700;
+  color: var(--r-muted);
+}
+
+.infoList dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.infoList a {
+  color: var(--r-ink);
+}
+
+.infoSub {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--r-muted);
+}
+
+.moreList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moreCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  padding: 24px 26px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--r-line);
+  color: var(--r-ink);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.moreCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -28px rgba(60, 40, 10, 0.45);
+}
+
+.moreTitle {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.moreDesc {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--r-muted);
+}
+
+.moreArrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--r-spring-soft);
+  font-weight: 800;
+}
+
+/* ── 문의 띠 ── */
+.ctaBand {
+  padding: clamp(80px, 10vw, 130px) 0;
+  background: var(--r-spring);
+  text-align: center;
+}
+
+.ctaKicker {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.ctaBand h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ctaText {
+  margin: 16px 0 0;
+  font-size: 18px;
+}
+
+.ctaRow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.ctaBand .btnGhost:hover {
+  background: rgba(23, 20, 15, 0.08);
+}
+
+.ctaBand a:focus-visible {
+  outline-color: var(--r-ink);
+}
+
+/* ── 조직도 ── */
+.orgChart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orgTop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 24px 44px;
+  border-radius: 20px;
+  background: var(--r-ink);
+  color: #fff;
+}
+
+.orgTopLogo {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.orgTopLogo span {
+  color: var(--r-spring);
+}
+
+.orgTopRole {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* 대표에서 내려오는 줄기 */
+.orgTop::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 40px;
+  background: var(--r-ink);
+}
+
+.orgTeams {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 80px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 네 팀을 잇는 가로선 + 팀마다 내려오는 가지 */
+.orgTeams::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: var(--r-ink);
+}
+
+.orgTeams li {
+  position: relative;
+}
+
+.orgTeams li::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 40px;
+  background: var(--r-ink);
+}
+
+.orgTeam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 26px 18px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--r-line);
+  border-top: 4px solid var(--r-spring);
+  color: var(--r-ink);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.orgTeam:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px -28px rgba(60, 40, 10, 0.45);
+}
+
+.orgTeam strong {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.orgTeam span {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--r-muted);
+}
+
+/* ── 팀 소개 ── */
+.teamList {
+  display: grid;
+  gap: 20px;
+}
+
+.teamCard {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--r-line);
+}
+
+.teamPhoto {
+  margin: 0;
+  min-height: 100%;
+  background: var(--r-tint);
+}
+
+.teamPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 560px;
+  object-fit: cover;
+}
+
+.teamBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(28px, 3.4vw, 48px);
+}
+
+.teamTitle {
+  margin: 10px 0 0;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.teamTagline {
+  margin: 10px 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--a-spring-ink);
+}
+
+.teamIntro {
+  max-width: 680px;
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--r-muted);
+}
+
+.teamLists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px 32px;
+  width: 100%;
+  margin: 16px 0 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--r-line);
+}
+
+.teamListHead {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--r-muted);
+}
+
+.checkList {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkList li {
+  position: relative;
+  padding-left: 26px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.checkList li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.35em;
+  width: 14px;
+  height: 8px;
+  border-left: 2.5px solid var(--r-spring);
+  border-bottom: 2.5px solid var(--r-spring);
+  transform: rotate(-45deg);
+}
+
+.teamBody .textLink {
+  margin-top: auto;
+}
+
+/* ── 회사 소개서 ── */
+.profileGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profilePage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--r-ink);
+  text-decoration: none;
+}
+
+.profileThumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 779 / 1081;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--r-tint);
+  box-shadow: 0 0 0 1px var(--r-line), 0 30px 50px -36px rgba(60, 40, 10, 0.55);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profileThumb img {
+  object-fit: cover;
+}
+
+.profilePage:hover .profileThumb {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px var(--r-line), 0 36px 60px -34px rgba(60, 40, 10, 0.6);
+}
+
+.profileCaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.profileCaption .philNo {
+  font-size: 13px;
+}
+
+.notice {
+  margin: clamp(32px, 4vw, 48px) 0 0;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--r-line);
+  border-left: 4px solid var(--r-spring);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.notice a {
+  color: var(--r-ink);
+}
+
+/* ── 오시는 길 ── */
+.locGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.mapBox {
+  height: clamp(380px, 62vh, 620px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--r-tint);
+  box-shadow: 0 0 0 1px var(--r-line), 0 30px 60px -44px rgba(60, 40, 10, 0.45);
+}
+
+.locTitle {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.locInfo .infoList {
+  margin-top: 24px;
+}
+
+.locInfo .infoList div {
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.locButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* ── 반응형 ── */
+@media (max-width: 1023px) {
+  .philGrid,
+  .companyGrid,
+  .locGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .goalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profileGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vmGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .vmItem,
+  .vmItem + .vmItem {
+    padding: 28px 0;
+    border-left: 0;
+  }
+
+  .vmItem + .vmItem {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* 조직도: 두 줄 두 칸 — 가로선은 숨기고 대표 아래 한 줄기로 묶는다 */
+  .orgTeams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+  }
+
+  .orgTop::after {
+    height: 28px;
+  }
+
+  .orgTeams::before,
+  .orgTeams li::before {
+    display: none;
+  }
+
+  .orgTeams::after {
+    content: "";
+    position: absolute;
+    top: -28px;
+    left: 25%;
+    right: 25%;
+    height: 2px;
+    background: var(--r-ink);
+  }
+
+  .teamCard {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .brDesktop {
+    display: none;
+  }
+
+  .heroFigure img {
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+  }
+
+  .sectionHeadRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bizList li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 22px 0;
+  }
+
+  .bizSub {
+    grid-column: 2;
+    font-size: 15px;
+  }
+
+  .goalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .infoList div,
+  .locInfo .infoList div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .orgTeams {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .orgTeams::after {
+    display: none;
+  }
+
+  .orgTop::after {
+    height: 56px;
+  }
+
+  .orgTeam {
+    padding: 20px 18px;
+  }
+
+  .teamCard {
+    grid-template-columns: 1fr;
+  }
+
+  .teamPhoto img {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: none;
+  }
+
+  .teamBody {
+    padding: 24px 22px 28px;
+  }
+
+  .profileGrid {
+    gap: 24px 12px;
+  }
+
+  .profileCaption {
+    font-size: 14px;
+  }
+
+  .locButtons > a,
+  .ctaRow > a {
+    flex: 1 1 100%;
+  }
+
+  .mapBox {
+    height: 360px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.page) {
+    scroll-behavior: auto;
+  }
+
+  .btnPrimary,
+  .btnGhost,
+  .moreCard,
+  .orgTeam,
+  .profileThumb {
+    transition: none;
+  }
+
+  .btnPrimary:hover,
+  .moreCard:hover,
+  .orgTeam:hover,
+  .profilePage:hover .profileThumb {
+    transform: none;
+  }
+}

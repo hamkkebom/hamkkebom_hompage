@@ -6,6 +6,6 @@ const LocationMap = dynamic(() => import('@/components/map/LocationMap'), {
     ssr: false,
 });
 
-export default function LocationMapWrapper() {
-    return <LocationMap />;
+export default function LocationMapWrapper({ className }: { className?: string }) {
+    return <LocationMap className={className} />;
 }
