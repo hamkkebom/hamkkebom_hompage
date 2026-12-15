@@ -6,6 +6,7 @@ const BASE_URL = "https://hamkkebom.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     { path: "", lastMod: new Date("2026-03-18"), priority: 1.0, freq: "weekly" as const },
+    { path: "/services", lastMod: new Date("2026-12-15"), priority: 0.9, freq: "monthly" as const },
     { path: "/services/video", lastMod: new Date("2026-03-18"), priority: 0.9, freq: "monthly" as const },
     { path: "/services/marketing", lastMod: new Date("2026-03-18"), priority: 0.9, freq: "monthly" as const },
     { path: "/services/education", lastMod: new Date("2026-03-18"), priority: 0.9, freq: "monthly" as const },
